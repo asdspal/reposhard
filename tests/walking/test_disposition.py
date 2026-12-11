@@ -34,7 +34,7 @@ def test_adverse_and_unresolved_exit_zero(tmp_path):
     for state in ("ADVERSE", "UNRESOLVED"):
         proc, body = run(tmp_path, "M9.9", state, "detail text")
         assert proc.returncode == 0, state
-        assert "DISPOSITION M9.9 {}: detail text".format(state) in body
+        assert f"DISPOSITION M9.9 {state}: detail text" in body
 
 
 def test_fail_exits_one(tmp_path):
