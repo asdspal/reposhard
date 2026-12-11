@@ -121,12 +121,8 @@ def _tools_call(frame_id, params):
     except InvalidParams:
         # wrong types are protocol-level -32602 (OD-006 Q-103)
         return _error(frame_id, -32602, "Invalid params")
-    result = {
-        "content": [{"type": "text", "text": json.dumps(envelope, separators=(",", ":"))}],
-        "structuredContent": envelope,
-        "isError": not envelope.get("ok", False),
-    }
-    return {"jsonrpc": "2.0", "id": frame_id, "result": result}
+    from reposhard.mcp.results import tool_result
+    return {"jsonrpc": "2.0", "id": frame_id, "result": tool_result(envelope)}
 
 
 def dispatch(line):
