@@ -1,0 +1,28 @@
+R-020 change tasks: selection scan report (ADVERSE)
+===================================================
+
+Population scan: independent AST pass of bench/select_change_tasks.py over
+psf/requests at 76dfda3dbbe33933fa68700320ad889a3b97aa6a (never calls RepoShard).
+
+Population: 2 qualifying symbols (fewer than 30)
+  py:tests/testserver/server.py:Server:class:c771562e
+  py:tests/testserver/server.py:consume_socket_content:function:83522a6a
+
+DISPOSITION: ADVERSE — the sample is not shrunk; the precision/recall scoring run
+is skipped (OD-012 item 13). The truth labels for the two qualifying symbols were
+still written by reading the pinned source and committed before this report in
+commit 0edb9f1 with SHA-256 731c36d250ff45bc1abf34e758336494747236fcf5afb558c523df48f1414418.
+
+Corroboration: the independent scan count 2 equals the tool-based SP-5 count of
+M2.10 exactly, and names the same testserver helper module. The scan initially
+miscounted the population as 0 because its test-file rule was directory-based;
+blueprint 7.0a defines a test file by basename only (test_*.py or *_test.py), so
+tests/testserver/server.py is a non-test helper module. After the correction the
+scan reproduces the SP-5 population and the deps-fixture selection proof
+(pkg/b.py:f qualifies; pkg/b.py:K.n does not).
+
+Why the population is small (structural): the pinned test suite is class-based
+(unittest style); only a handful of top-level test functions exist, nearly all in
+tests/test_lowlevel.py, and absolute imports of the library under a src layout
+never resolve per 7.0a rule 4 — so library symbols acquire no TESTED_BY edges and
+the only qualifying symbols are the testserver helpers.

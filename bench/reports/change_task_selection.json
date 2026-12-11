@@ -1,0 +1,10 @@
+{
+  "disposition": "ADVERSE",
+  "population": 2,
+  "qualifying": [
+    "py:tests/testserver/server.py:Server:class:c771562e",
+    "py:tests/testserver/server.py:consume_socket_content:function:83522a6a"
+  ],
+  "sample_shrunk": false,
+  "selected": []
+}
