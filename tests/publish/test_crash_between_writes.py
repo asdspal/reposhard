@@ -8,13 +8,13 @@ Crash table (blueprint 7.6, MEASURED in the S-7 publish tests):
 """
 import json
 import subprocess
-import sys
 import tempfile
 from pathlib import Path
 
 import pytest
 from isolated_deps import build
 
+from reposhard.generation import InjectedCrash
 from reposhard.indexer import index
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -57,7 +57,7 @@ def test_crash_keeps_previous_generation(fault):
         index(str(src), str(out))
         gen_a = _gen_a(out)
         _add_commit(src)
-        with pytest.raises(Exception):
+        with pytest.raises(InjectedCrash):
             index(str(src), str(out), fault=fault)
         assert _gen_a(out) == gen_a, f"{fault}: current moved away from gen-A"
         assert _readable(out, gen_a)

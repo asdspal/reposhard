@@ -30,7 +30,7 @@ class ReadFailure(Exception):
     """One of the blueprint 7.6 codes; the only way the read path fails."""
 
     def __init__(self, code, detail=""):
-        super().__init__("{}: {}".format(code, detail) if detail else code)
+        super().__init__(f"{code}: {detail}" if detail else code)
         self.code = code
         self.detail = detail
 
@@ -43,7 +43,7 @@ def _remove_marker(path):
 
 
 def _cleanup_markers():
-    for path in list(_live_markers):
+    for path in _live_markers:
         _remove_marker(path)
 
 
@@ -103,7 +103,7 @@ class Handle:
                 raise ReadFailure("shard_missing", name)
             if shard_sha256(path) != entry["sha256"]:
                 raise ReadFailure("shard_tampered",
-                                  "{} of {}".format(name, self.generation))
+                                  f"{name} of {self.generation}")
 
     def close(self):
         for db in self._dbs.values():
@@ -129,7 +129,7 @@ def _attempt(out_dir):
     os.makedirs(readers, exist_ok=True)
     remove_stale_markers(readers)
     marker_path = os.path.join(
-        readers, "{}-{}".format(os.getpid(), secrets.token_hex(4)))
+        readers, f"{os.getpid()}-{secrets.token_hex(4)}")
     with open(marker_path, "w") as fh:
         fh.write(str(os.getpid()))
     _live_markers.append(marker_path)
@@ -185,5 +185,5 @@ def open_current(out_dir, retries=RETRIES, retry_wait=RETRY_WAIT, on_retry=None)
         final_pointer = None
     if first_pointer is not None and final_pointer != first_pointer:
         raise ReadFailure("generation_changed",
-                          "{} -> {}".format(first_pointer, final_pointer))
+                          f"{first_pointer} -> {final_pointer}")
     raise last

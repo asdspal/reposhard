@@ -4,14 +4,13 @@ import json
 import os
 import shutil
 import tempfile
-import time
 from pathlib import Path
 
 import pytest
 from isolated_deps import build
 
-from reposhard.indexer import index
 from reposhard import readpath
+from reposhard.indexer import index
 
 
 def make_out(tmp, tamper=None):
@@ -112,7 +111,7 @@ def test_generation_changed_when_pointer_moves():
         flips = []
 
         def flip(_attempt):
-            name = "gen-%012x-%08x" % (len(flips), len(flips))
+            name = f"gen-{len(flips):012x}-{len(flips):08x}"
             flips.append(name)
             (out / "current").write_text(name + "\n")
 
