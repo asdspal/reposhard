@@ -37,6 +37,10 @@ def test_exactly_ten_expected_rows():
 
 
 def test_stable_across_two_runs():
+    import pytest
+    if not (ROOT / "bench" / "oracle" / "data" / "swe-bench-verified-test.parquet").exists():
+        pytest.skip("the pinned parquet is machine-local (not committed — no license "
+                    "statement on the dataset card, OD-014 item 5)")
     first = (ROOT / "bench" / "tasks.csv").read_bytes()
     proc = run_selection()
     assert proc.returncode == 0, proc.stderr[-500:]

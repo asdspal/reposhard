@@ -31,7 +31,9 @@ def test_scale_table_labels():
     assert "ESTIMATE" in table
     # every table row carries a label
     rows = [line for line in table.splitlines()
-            if line.startswith("|") and "---" not in line and "Quantity" not in line]
+            if line.startswith("|") and "---" not in line
+            and not line.rstrip().rstrip("|").rstrip().endswith("Label")
+            and "Quantity" not in line and "Measure" not in line]
     assert rows, "no scale rows found"
     for row in rows:
         assert re.search(r"MEASURED|COMPUTED|ESTIMATE", row), row
