@@ -6,3 +6,4 @@ __pycache__/
 bench/oracle/data/
 !shards/**/*.rl
 bench/gens
+viewer/node_modules/
