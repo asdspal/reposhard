@@ -1,0 +1,86 @@
+{
+  "baseline_combined_bytes": 753664,
+  "baseline_comparison": {
+    "combined_ratio": 1.2011,
+    "note": "baselines are labelled values of blueprint 7.5, never inputs",
+    "three_shard_ratio": 1.206
+  },
+  "baseline_three_shard_bytes": 815104,
+  "combined_bytes": 905216,
+  "counts": {
+    "deps.rl": {
+      "edges": 688,
+      "nodes": 419
+    },
+    "evolution.rl": {
+      "edges": 1629,
+      "nodes": 395
+    },
+    "skeleton.rl": {
+      "edges": 239,
+      "nodes": 267
+    }
+  },
+  "figures": [
+    {
+      "label": "MEASURED",
+      "name": "index_time_seconds"
+    },
+    {
+      "label": "MEASURED",
+      "name": "peak_rss_bytes"
+    },
+    {
+      "label": "MEASURED",
+      "name": "source_bytes"
+    },
+    {
+      "label": "MEASURED",
+      "name": "shard_bytes"
+    },
+    {
+      "label": "MEASURED",
+      "name": "combined_bytes"
+    },
+    {
+      "label": "COMPUTED",
+      "name": "shard_to_source_ratio"
+    },
+    {
+      "label": "COMPUTED",
+      "name": "space_saving_combined"
+    },
+    {
+      "label": "COMPUTED",
+      "name": "three_shard_excess"
+    }
+  ],
+  "index_time_seconds_median": 8.329,
+  "index_time_seconds_runs": [
+    7.478,
+    8.329,
+    8.728
+  ],
+  "manifest_bytes": 671,
+  "manifest_bytes_combined": 395,
+  "peak_rss_bytes": 67260416,
+  "peak_rss_bytes_runs": [
+    65142784,
+    64229376,
+    67260416
+  ],
+  "peak_rss_method": "proc_status_vmrss_sum_per_pass",
+  "repo": "/tmp/requests-76dfda3",
+  "shard_bytes": {
+    "deps.rl": 327680,
+    "evolution.rl": 462848,
+    "skeleton.rl": 192512
+  },
+  "shard_to_source_ratio": 0.2206,
+  "shard_to_source_ratio_combined": 0.2031,
+  "source_bytes": 4459724,
+  "space_saving": 0.7794,
+  "space_saving_combined": 7.9,
+  "three_shard_bytes": 983040,
+  "three_shard_excess": 8.6
+}
