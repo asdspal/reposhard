@@ -1,0 +1,51 @@
+{
+  "any_exceeded": false,
+  "caveat": "the copies are not real history; the fixture is one commit of ten copies of the pinned tree, exercising file scale only",
+  "fixture_kind": "10x_synthetic",
+  "limit_check": [
+    {
+      "limit": "tracked_files_at_head",
+      "observed": 1300,
+      "status": "within",
+      "value": 20000
+    },
+    {
+      "limit": "nodes_per_index",
+      "observed": 6860,
+      "status": "within",
+      "value": 500000
+    },
+    {
+      "limit": "edges_per_index",
+      "observed": 9050,
+      "status": "within",
+      "value": 500000
+    },
+    {
+      "limit": "shard_bytes_all",
+      "observed": 4415488,
+      "status": "within",
+      "value": 536870912
+    },
+    {
+      "limit": "peak_rss_bytes",
+      "observed": 98717696,
+      "status": "within",
+      "value": 2147483648
+    },
+    {
+      "limit": "index_wall_seconds",
+      "observed": 63.934,
+      "status": "within",
+      "value": 1800
+    }
+  ],
+  "observed": {
+    "edges_per_index": 9050,
+    "index_wall_seconds": 63.934,
+    "nodes_per_index": 6860,
+    "peak_rss_bytes": 98717696,
+    "shard_bytes_all": 4415488,
+    "tracked_files_at_head": 1300
+  }
+}

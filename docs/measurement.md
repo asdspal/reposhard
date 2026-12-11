@@ -99,5 +99,11 @@ rows (included commits, evolution nodes) do not scale in it by construction.
 | Quantity | 10x modelled (ESTIMATE) | 10x measured on the synthetic fixture | Label |
 |---|---|---|---|
 | files at HEAD | 1,300 | 1,300 | MEASURED at 10x |
-| peak RSS of build (MB), three shards | 226.5 | see measurement_10x.json | MEASURED at 10x |
-| index wall time (s) | 11.36 | see measurement_10x.json | MEASURED at 10x |
+| peak RSS of build (MB), three shards | 226.5 | 94.1 | MEASURED at 10x |
+| index wall time (s) | 11.36 | 63.934 | MEASURED at 10x |
+
+Caveat on the wall-time row: the 100x index-time ESTIMATE extrapolates the spike's
+reduced-extraction 1x input. The shipped pipeline measured 63.9 s at 10x on the
+synthetic fixture against a modelled 11.36 s (5.63x), so the 100x wall-time figure is
+optimistic; the memory figure overestimates in the other direction (94.1 MB measured
+against 226.5 MB modelled at 10x). Both divergences are recorded in evidence M6.10.
