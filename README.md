@@ -54,6 +54,13 @@ The repository ships committed sample shards for `psf/requests` at commit `76dfd
 
 The same shards open visually in a web browser — the pinned Relate WASM build runs the queries locally, offline:
 
+**Try it now without cloning**: the explorer is deployed at
+<https://asdspal.github.io/reposhard/> — download one of the committed sample shards
+([skeleton.rl](shards/web/skeleton.rl) — module/API structure,
+[deps.rl](shards/web/deps.rl) — calls/imports/tests,
+[evolution.rl](shards/web/evolution.rl) — co-change coupling)
+and open it there. Or serve the copy in this repository yourself:
+
 ```sh
 cd viewer/web
 python3 -m http.server 8377
