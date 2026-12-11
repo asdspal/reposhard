@@ -88,6 +88,52 @@ def fsync_tree(path):
                 os.close(fd)
 
 
+def live_markers(readers_dir):
+    """PIDs with a live reader marker in readers_dir.
+
+    A marker whose PID is dead is stale and removed as a side effect of the
+    check (7.6 step 5), so a crashed reader never pins its generation.
+    """
+    from reposhard.readpath import _pid_alive, _remove_marker
+    live = set()
+    try:
+        names = os.listdir(readers_dir)
+    except OSError:
+        return live
+    for entry in names:
+        try:
+            pid = int(entry.split("-", 1)[0])
+        except ValueError:
+            continue
+        if _pid_alive(pid):
+            live.add(pid)
+        else:
+            _remove_marker(os.path.join(readers_dir, entry))
+    return live
+
+
+def collect_retention(out_dir, current, previous):
+    """Keep current and previous; delete older generations with no live
+    reader marker (blueprint 7.6 step 5)."""
+    import shutil
+    generations = os.path.join(out_dir, "generations")
+    keep = {current, previous}
+    try:
+        names = os.listdir(generations)
+    except OSError:
+        return
+    for entry in sorted(names):
+        if entry in keep or not entry.startswith("gen-"):
+            continue
+        gen_dir = os.path.join(generations, entry)
+        if not os.path.isdir(gen_dir):
+            continue
+        readers = os.path.join(gen_dir, "readers")
+        if live_markers(readers):
+            continue
+        shutil.rmtree(gen_dir, ignore_errors=True)
+
+
 def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
     """Publish the staged generation under out_dir (7.6 steps 3-4).
 
@@ -116,6 +162,13 @@ def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
     generations = os.path.join(out_dir, "generations")
     os.makedirs(generations, exist_ok=True)
     target = os.path.join(generations, name)
+    pointer = os.path.join(out_dir, "current")
+    previous = None
+    try:
+        with open(pointer) as fh:
+            previous = fh.read().strip() or None
+    except OSError:
+        previous = None
     status = "created"
     if os.path.isdir(target):
         with open(os.path.join(target, "manifest.json")) as fh:
@@ -140,4 +193,6 @@ def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
     if fault == "pointer_tmp":
         raise InjectedCrash("injected crash: pointer_tmp")
     os.replace(pointer_tmp, os.path.join(out_dir, "current"))
+    if fault is None:
+        collect_retention(out_dir, name, previous)
     return {"status": status, "generation": name, "id8": gid}
