@@ -17,11 +17,12 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 
 
 def build_fanin_repo(target, n_calls):
+    # minimal names so 100 maximal rows still fit the 16384-byte budget (9.5)
     target = Path(target)
-    (target / "pkg").mkdir(parents=True)
-    calls = "\n".join("    target()" for _ in range(n_calls))
-    (target / "pkg" / "mod.py").write_text(
-        "def target():\n    pass\n\n\ndef fan():\n" + calls + "\n")
+    target.mkdir()
+    calls = "\n".join("    t()" for _ in range(n_calls))
+    (target / "m.py").write_text(
+        "def t():\n    pass\n\n\ndef f():\n" + calls + "\n")
     env = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
            "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin"}
     subprocess.run(["git", "init", "-q", str(target)], check=True, env=env)
@@ -44,9 +45,9 @@ def make_out(tmp_path):
 
 
 def seed_id(out):
-    result = reposhard_blast_radius(out, "py:pkg/mod.py:target:function:00000000", 1)
+    result = reposhard_blast_radius(out, "py:m.py:t:function:00000000", 1)
     assert result["ok"] is False
-    cands = [c for c in result["error"]["candidates"] if ":target:" in c]
+    cands = [c for c in result["error"]["candidates"] if ":t:" in c and ":f:" not in c]
     assert len(cands) == 1
     return cands[0]
 

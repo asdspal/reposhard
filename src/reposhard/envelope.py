@@ -27,18 +27,38 @@ FIX = {
 NULL_SHARD = {"name": None, "sha256": None, "generation": None}
 
 
+def _guard(rows):
+    """No source body reaches a tool response (OD-014 item 3)."""
+    from reposhard.bodyguard import assert_no_body
+
+    strings = []
+    for row in rows:
+        if isinstance(row, dict):
+            strings.extend(v for v in row.values() if isinstance(v, str))
+    if strings:
+        assert_no_body(strings)
+
+
 def success(rows, shard_name, sha256, generation, truncated=False):
-    return {
+    # every success envelope passes through bounds.fit_success, so no caller
+    # can return an unbounded envelope (findings-implementation-7 item 3)
+    from reposhard import bounds
+
+    _guard(rows)
+    env = {
         "ok": True,
         "truncated": truncated,
         "count": len(rows),
         "rows": rows,
         "shard": {"name": shard_name, "sha256": sha256, "generation": generation},
     }
+    return bounds.fit_success(env)
 
 
 def error(code, candidates=None, shard=None):
-    return {
+    from reposhard import bounds
+
+    env = {
         "ok": False,
         "truncated": False,
         "error": {
@@ -48,3 +68,4 @@ def error(code, candidates=None, shard=None):
         },
         "shard": shard if shard is not None else dict(NULL_SHARD),
     }
+    return bounds.fit_error(env)

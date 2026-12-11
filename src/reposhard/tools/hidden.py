@@ -18,7 +18,7 @@ HIDDEN_STATEMENT = (
     "WHERE r.weight >= $min_weight "
     "RETURN o.path AS path, r.count AS count, r.weight AS weight, "
     "o.churn_score AS churn_score, o.exists_at_head AS exists_at_head "
-    "ORDER BY weight DESC, path ASC LIMIT 50"
+    "ORDER BY weight DESC, path ASC LIMIT 51"
 )
 
 FILE_EXISTS = "MATCH (f:File {path: $path}) RETURN f.path AS path LIMIT 1"
@@ -39,8 +39,12 @@ def reposhard_hidden_coupling(out_dir, file_path, min_weight=None):
             rows = [dict(r) for r in snap.execute(
                 "evolution.rl", HIDDEN_STATEMENT,
                 {"path": valid["file_path"], "min_weight": valid["min_weight"]})]
+            # the statement fetches one row past the cap so the truncated flag
+            # is exact: 51 matching rows means rows were cut (9.4, 9.5)
+            truncated = len(rows) > 50
+            rows = rows[:50]
             snap.recheck()
         sha = shard_sha256(os.path.join(handle.gen_dir, "evolution.rl"))
-        return success(rows, "evolution.rl", sha, handle.generation, truncated=False)
+        return success(rows, "evolution.rl", sha, handle.generation, truncated=truncated)
     finally:
         handle.close()
