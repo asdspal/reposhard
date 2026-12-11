@@ -29,6 +29,8 @@ page check is manual.
 
 ## Requirement dispositions (M6/M7 exit gates)
 
+R-018b PASS — real-agent evaluation added 2026-12-11: 90 controlled episodes of one real LLM (Claude Haiku 4.5 via Bedrock) localizing the same 10 frozen tasks under three navigation toolsets — shard-only 23/30 gold-file hits vs grep-only 20/30, with complete separation on the hardest task (astropy 13398: shard 3/3, grep 0/3) and a measured tool-choice-inertia finding (both-toolset arm: 204 grep vs 4 orient calls) — bench/agentbench/REPORT.md, METHOD.md, full transcripts in results-final/
+
 R-018 PASS — both benchmark arms ran on all 10 frozen oracle tasks, each row on its own base-commit generation (oracle hash check pass, every generation source_commit equals its base_commit): Arm A 0/10 successes (all 10 budget_exhausted — one grep over astropy already exceeds the 64 KiB byte budget), Arm B 2/10 successes — bench/reports/benchmark.md
 
 R-024 PASS — T-024 in pinned Chrome 149.0.7827.102: shard counts match the manifest (419 nodes, 688 edges), the DEFINED_IN seed query returns exactly one row (src/requests/help.py), zero network requests after the file is set, one open operation under repeated clicks — plan/evidence/M7.4.txt

@@ -6,6 +6,22 @@ One git repository becomes three Relate single-file graph stores — skeleton, d
 
 A coding agent drops into an unfamiliar repository and needs connected context, fast: what does this module expose, what breaks if I change this function, and which files always change together. RepoShard indexes the repository once and answers those three questions over MCP (stdio or streamable HTTP on 127.0.0.1) with small, bounded JSON responses — no database server, no cloud account, no keys.
 
+## Measured evidence
+
+Two controlled evaluations, both reproducible from this repository:
+
+**Real coding agents (bench/agentbench/).** One real LLM (Claude Haiku 4.5 via Bedrock) localized real SWE-bench-verified astropy bugs — 10 frozen tasks, 3 repetitions per cell, 90 episodes, USD 14.60 total cost. Same model, same prompt, same step budget; only the navigation tools differed:
+
+| navigation toolset | gold-file hits |
+|---|---|
+| grep + read_file | 20/30 |
+| **RepoShard tools + read_file** | **23/30** |
+| both toolsets available | 20/30 |
+
+The separation is the hard tasks, not the easy ones. On astropy 13398 (4 gold files, location not derivable from the issue text): shard navigation **3/3**, grep **0/3** — complete separation. And a measurable behavioural catch: given both toolsets, the agent chose grep 204 times and orient 4 times, performing exactly like grep-only — the capability pays off only when the agent actually orients. Full transcripts, method, and per-task tables: [bench/agentbench/REPORT.md](bench/agentbench/REPORT.md).
+
+**Fixed-procedure benchmark (bench/reports/benchmark.md).** The same 10 tasks with a fixed scripted procedure and byte budgets: the grep baseline is infeasible at astropy scale (0/10, every task budget-exhausted — one import grep returns >64 KiB by itself) while the RepoShard procedure answers in kilobytes.
+
 ## What the graph models and its important relationships
 
 RepoShard builds three shards, each a graph of the repository at one pinned commit:
