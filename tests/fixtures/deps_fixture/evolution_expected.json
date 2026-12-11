@@ -1,0 +1,16 @@
+{
+  "comment": "hand-computed evolution expectations for the two fixed commits of tests/index/isolated_deps.py (OD-011 item 2). Both commits are non-merge and touch at most 50 files, so both are included. Every file is touched in exactly one commit, so churn is 1 for all seven files. Pair counts are at most 1, below the storage floor of 3, so no CO_CHANGED_WITH edges are stored.",
+  "file_nodes": 7,
+  "files_at_head": 7,
+  "files_deleted": 0,
+  "co_changed_with_edges": 0,
+  "churn": {
+    "pkg/__init__.py": 1,
+    "pkg/a.py": 1,
+    "pkg/b.py": 1,
+    "pkg/c.py": 1,
+    "pkg/d.py": 1,
+    "pkg/e.py": 1,
+    "tests/test_a.py": 1
+  }
+}

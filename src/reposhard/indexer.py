@@ -1,14 +1,40 @@
-"""Walking-skeleton indexer (M0.9).
+"""The full indexer (M2.6): one command writes the three shards and the manifest.
 
-Writes skeleton.rl, deps.rl, evolution.rl and manifest.json into the output
-directory. The skeleton shard holds one Module node per .py file.
+Runs the M2.1 to M2.5 writers and the M1.8 history stage into a temporary
+directory, then publishes skeleton.rl, deps.rl, evolution.rl and manifest.json
+into the output directory with node/edge counts, byte sizes and sha256 hashes.
 """
 
+import ast
+import hashlib
 import json
 import os
+import shutil
 import subprocess
+import tempfile
 
 import relate
+
+from reposhard.calls import resolve_repo_calls
+from reposhard.deps import (
+    extract_imports,
+    extract_symbols,
+    extract_tests,
+    is_test_file,
+    write_call_rows,
+    write_deps_rows,
+    write_import_rows,
+    write_tested_by_rows,
+)
+from reposhard.evolution import write_evolution_shard
+from reposhard.git_history import head_files, read_history
+from reposhard.names import repo_module_files
+from reposhard.skeleton import (
+    discover_modules,
+    python_files,
+    write_module_rows,
+    write_public_api_rows,
+)
 
 
 def source_commit(repo):
@@ -23,50 +49,127 @@ def source_commit(repo):
     return proc.stdout.strip()
 
 
-def index(repo, out_dir):
-    """Index the repository at repo into shard files under out_dir."""
-    os.makedirs(out_dir, exist_ok=True)
-    commit = source_commit(repo)
+def is_public_row(row):
+    return all(not part.startswith("_") for part in row["qualname"].split("."))
 
-    counts = {}
-    skeleton_path = os.path.join(out_dir, "skeleton.rl")
-    if os.path.exists(skeleton_path):
-        os.remove(skeleton_path)
-    db = relate.connect(skeleton_path)
-    from reposhard.skeleton import discover_modules, write_module_rows
 
-    write_module_rows(db, discover_modules(repo))
-    counts["skeleton.rl"] = _counts(db)
-    db.close()
-
-    deps_path = os.path.join(out_dir, "deps.rl")
-    if os.path.exists(deps_path):
-        os.remove(deps_path)
-    db = relate.connect(deps_path)
-    counts["deps.rl"] = _counts(db)
-    db.close()
-
-    from reposhard.evolution import write_evolution_shard
-    from reposhard.git_history import head_files, read_history
-
-    _, included, _ = read_history(repo)
-    counts["evolution.rl"] = write_evolution_shard(
-        os.path.join(out_dir, "evolution.rl"), included, head_files(repo))
-
-    manifest = {
-        "source_commit": commit,
-        "schema_version": 1,
-        "shards": {
-            name: {"nodes": counts[name][0], "edges": counts[name][1]}
-            for name in ("skeleton.rl", "deps.rl", "evolution.rl")
-        },
+def collect(repo):
+    """Parse the repository and collect every row set (no database writes)."""
+    rels = python_files(repo)
+    index = repo_module_files(repo)
+    files = []
+    symbols = []
+    tests = []
+    symbols_by_file = {}
+    import_rows = []
+    unresolved = []
+    skipped = []
+    trees = {}
+    for rel in rels:
+        full = os.path.join(repo, rel)
+        with open(full, errors="replace") as fh:
+            source = fh.read()
+        try:
+            tree = ast.parse(source)
+        except SyntaxError:
+            skipped.append({"path": rel, "reason": "parse_error"})
+            continue
+        trees[rel] = tree
+        files.append(rel)
+        if is_test_file(rel):
+            tests.extend(extract_tests(rel, tree))
+        else:
+            rows = extract_symbols(rel, tree)
+            symbols_by_file[rel] = rows
+            symbols.extend(rows)
+        irows, iunres = extract_imports(rel, tree, index, full)
+        import_rows.extend(irows)
+        unresolved.extend(iunres)
+    result = resolve_repo_calls(repo, files, index, symbols_by_file)
+    unresolved.extend(result["unresolved"])
+    modules = discover_modules(repo)
+    public_by_file = {
+        rel: [r for r in rows if is_public_row(r)]
+        for rel, rows in symbols_by_file.items()
     }
-    with open(os.path.join(out_dir, "manifest.json"), "w") as fh:
-        json.dump(manifest, fh, indent=2, sort_keys=True)
-    return manifest
+    return {
+        "files": files,
+        "symbols": symbols,
+        "tests": tests,
+        "import_rows": import_rows,
+        "calls": result["calls"],
+        "tested_by": result["tested_by"],
+        "unresolved": unresolved,
+        "skipped": skipped,
+        "modules": modules,
+        "public_by_file": public_by_file,
+        "class_counts": result["class_counts"],
+    }
 
 
 def _counts(db):
     nodes = next(iter(db.execute("MATCH (n) RETURN count(n) AS c")))["c"]
     edges = next(iter(db.execute("MATCH ()-[r]->() RETURN count(r) AS c")))["c"]
     return nodes, edges
+
+
+def write_shards(rows, included, head, stage_dir):
+    counts = {}
+    skeleton_path = os.path.join(stage_dir, "skeleton.rl")
+    db = relate.connect(skeleton_path)
+    write_module_rows(db, rows["modules"])
+    module_paths = {m["path"] for m in rows["modules"]}
+    for rel, public in sorted(rows["public_by_file"].items()):
+        if rel in module_paths:
+            write_public_api_rows(db, rel, public)
+    counts["skeleton.rl"] = _counts(db)
+    db.close()
+
+    deps_path = os.path.join(stage_dir, "deps.rl")
+    db = relate.connect(deps_path)
+    write_deps_rows(db, rows["files"], rows["symbols"], rows["tests"])
+    write_import_rows(db, rows["import_rows"])
+    write_call_rows(db, rows["calls"])
+    write_tested_by_rows(db, rows["tested_by"])
+    counts["deps.rl"] = _counts(db)
+    db.close()
+
+    counts["evolution.rl"] = write_evolution_shard(
+        os.path.join(stage_dir, "evolution.rl"), included, head)
+    return counts
+
+
+def index(repo, out_dir):
+    """Index the repository at repo into shard files under out_dir."""
+    os.makedirs(out_dir, exist_ok=True)
+    commit = source_commit(repo)
+    rows = collect(repo)
+    _, included, _ = read_history(repo)
+    head = head_files(repo)
+
+    stage = tempfile.mkdtemp(prefix="reposhard-stage-")
+    try:
+        counts = write_shards(rows, included, head, stage)
+        shards = {}
+        for name in ("skeleton.rl", "deps.rl", "evolution.rl"):
+            with open(os.path.join(stage, name), "rb") as fh:
+                blob = fh.read()
+            nodes, edges = counts[name]
+            shards[name] = {
+                "nodes": nodes,
+                "edges": edges,
+                "bytes": len(blob),
+                "sha256": hashlib.sha256(blob).hexdigest(),
+            }
+        manifest = {
+            "source_commit": commit,
+            "schema_version": 1,
+            "shards": shards,
+        }
+        with open(os.path.join(stage, "manifest.json"), "w") as fh:
+            json.dump(manifest, fh, indent=2, sort_keys=True)
+        for name in ("skeleton.rl", "deps.rl", "evolution.rl", "manifest.json"):
+            shutil.copy2(os.path.join(stage, name), os.path.join(out_dir, name))
+    finally:
+        shutil.rmtree(stage, ignore_errors=True)
+    return manifest

@@ -168,3 +168,23 @@ def write_import_rows(db, rows):
             " CREATE (a)-[:IMPORTS {line: r.line, column: r.column, statement: r.statement}]->(b)",
             {"rows": rows},
         )
+
+
+def write_call_rows(db, rows):
+    """CALLS edges: caller Symbol to callee Symbol, one row per call site."""
+    if rows:
+        db.execute(
+            "UNWIND $rows AS r MATCH (a:Symbol {id: r.caller}), (b:Symbol {id: r.callee})"
+            " CREATE (a)-[:CALLS {line: r.line, column: r.column}]->(b)",
+            {"rows": rows},
+        )
+
+
+def write_tested_by_rows(db, rows):
+    """TESTED_BY edges: Symbol to Test, one row per distinct pair."""
+    if rows:
+        db.execute(
+            "UNWIND $rows AS r MATCH (s:Symbol {id: r.symbol}), (t:Test {id: r.test})"
+            " CREATE (s)-[:TESTED_BY]->(t)",
+            {"rows": rows},
+        )
