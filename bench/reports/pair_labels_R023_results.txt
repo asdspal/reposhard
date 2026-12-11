@@ -1,0 +1,40 @@
+R-023 co-change pair labelling report (blueprint 17.4)
+population size: 31
+sample size: 30
+disposition: PASS
+label file sha256: 382d4e665d6a47a526da7bd2ffab73d2aaa11608ca9691951657e1afd1bc40ee
+labels are written by the author (A-003) by reading the co-change commits
+
+count per label:
+
+sample rows (path pair, count, weight, label):
+  pkg/m0.py <-> pkg/n0.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m1.py <-> pkg/n1.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m10.py <-> pkg/n10.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m11.py <-> pkg/n11.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m12.py <-> pkg/n12.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m13.py <-> pkg/n13.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m14.py <-> pkg/n14.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m15.py <-> pkg/n15.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m16.py <-> pkg/n16.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m17.py <-> pkg/n17.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m18.py <-> pkg/n18.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m19.py <-> pkg/n19.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m2.py <-> pkg/n2.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m20.py <-> pkg/n20.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m21.py <-> pkg/n21.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m22.py <-> pkg/n22.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m23.py <-> pkg/n23.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m24.py <-> pkg/n24.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m25.py <-> pkg/n25.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m26.py <-> pkg/n26.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m27.py <-> pkg/n27.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m28.py <-> pkg/n28.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m29.py <-> pkg/n29.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m3.py <-> pkg/n3.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m30.py <-> pkg/n30.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m4.py <-> pkg/n4.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m5.py <-> pkg/n5.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m6.py <-> pkg/n6.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m7.py <-> pkg/n7.py count=5 weight=0.5000 label=UNLABELLED
+  pkg/m8.py <-> pkg/n8.py count=5 weight=0.5000 label=UNLABELLED
