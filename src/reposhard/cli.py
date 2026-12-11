@@ -15,11 +15,16 @@ def main(argv=None):
     index_parser.add_argument("--out", required=True, help="output directory for the shards")
     args = parser.parse_args(argv)
     if args.command == "index":
+        from reposhard.errors import ResourceLimit
         from reposhard.git_history import history_depth, is_shallow
         from reposhard.indexer import index
         from reposhard.summary import build_summary
 
-        manifest = index(args.repo, args.out)
+        try:
+            manifest = index(args.repo, args.out)
+        except ResourceLimit as exc:
+            print(f"resource_limit: {exc}")
+            return 1
         print(f"indexed {args.repo}")
         print("source_commit: {}".format(manifest["source_commit"]))
         for name in sorted(manifest["shards"]):

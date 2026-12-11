@@ -11,6 +11,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import relate
@@ -26,6 +27,7 @@ from reposhard.deps import (
     write_import_rows,
     write_tested_by_rows,
 )
+from reposhard.errors import ResourceLimit
 from reposhard.evolution import write_evolution_shard
 from reposhard.git_history import head_files, read_history
 from reposhard.limits import ast_depth, classify_path, extension_of
@@ -118,6 +120,20 @@ def collect(repo):
         unresolved.extend(iunres)
     result = resolve_repo_calls(repo, files, index, symbols_by_file)
     unresolved.extend(result["unresolved"])
+    # batch units (OD-003 item 4): the RSS and elapsed budget is checked before
+    # each unit is added; a breach raises ResourceLimit before anything is written
+    from reposhard.batch import units_for
+
+    work_items = []
+    for rel in files:
+        full = os.path.join(repo, rel)
+        with open(full, errors="replace") as fh:
+            try:
+                nodes = sum(1 for _ in ast.walk(ast.parse(fh.read())))
+            except (SyntaxError, ValueError):
+                nodes = 0
+        work_items.append((1, nodes, rel))
+    units = units_for(work_items)
     # modules only for files that entered the graph: a skipped file contributes
     # no node of any kind (blueprint 14.2, OD-004 item 1)
     indexed = set(files)
@@ -138,6 +154,7 @@ def collect(repo):
         "modules": modules,
         "public_by_file": public_by_file,
         "class_counts": result["class_counts"],
+        "batch_units": len(units),
     }
 
 
@@ -173,11 +190,36 @@ def write_shards(rows, included, head, stage_dir):
     return counts
 
 
-def index(repo, out_dir):
-    """Index the repository at repo into shard files under out_dir."""
+def parse_in_worker(repo, memory_limit=2 * 1024**3, timeout=300):
+    """Run the extraction in one supervised worker subprocess (blueprint 7.4)."""
+    from reposhard.worker import run_supervised
+
+    fd, payload = tempfile.mkstemp(suffix="-rows.json")
+    os.close(fd)
+    os.unlink(payload)
+    try:
+        status, _proc = run_supervised(
+            [sys.executable, "-m", "reposhard.worker_child", os.path.abspath(repo), payload],
+            timeout=timeout, memory_limit=memory_limit)
+        if status != "ok":
+            raise ResourceLimit(f"parse worker over limit ({status})")
+        with open(payload) as fh:
+            return json.load(fh)
+    finally:
+        if os.path.exists(payload):
+            os.unlink(payload)
+
+
+def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300):
+    """Index the repository at repo into shard files under out_dir.
+
+    The parse runs in the supervised worker; an over-limit batch raises
+    ResourceLimit before any shard is written to the output directory
+    (OD-010 item 3).
+    """
     os.makedirs(out_dir, exist_ok=True)
     commit = source_commit(repo)
-    rows = collect(repo)
+    rows = parse_in_worker(repo, memory_limit=memory_limit, timeout=timeout)
     _, included, _ = read_history(repo)
     head = head_files(repo)
 
