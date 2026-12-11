@@ -9,25 +9,8 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from reposhard.mcp.dispatcher import dispatch
+from reposhard.mcp.guard import check as guard_check
 from reposhard.mcp.stdio import LINE_LIMIT, oversized_reply
-
-LOOPBACK_HOSTS = {"127.0.0.1", "localhost", "[::1]", "::1"}
-
-
-def _host_is_loopback(value):
-    if not value:
-        return True  # no header: same-machine clients like urllib
-    host = value.split(":", 1)[0].strip().lower() if not value.startswith("[") \
-        else value[1:].split("]", 1)[0]
-    return host in LOOPBACK_HOSTS
-
-
-def _origin_is_loopback(value):
-    if not value:
-        return True
-    rest = value.split("://", 1)[-1]
-    host = rest.split(":", 1)[0].split("/", 1)[0].strip().lower()
-    return host in LOOPBACK_HOSTS
 
 
 class McpHandler(BaseHTTPRequestHandler):
@@ -48,8 +31,8 @@ class McpHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
 
     def _access_allowed(self):
-        return (_host_is_loopback(self.headers.get("Host", ""))
-                and _origin_is_loopback(self.headers.get("Origin", "")))
+        return guard_check(self.headers.get("Host", ""),
+                           self.headers.get("Origin", ""), self.headers)
 
     def do_GET(self):
         if not self._access_allowed():
