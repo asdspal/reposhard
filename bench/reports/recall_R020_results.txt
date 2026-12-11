@@ -1,0 +1,30 @@
+S-5a parser recall for the change-task truth triples (R-020)
+scan: independent AST pass of bench/recall_r020.py; the tool is never imported
+
+task py:tests/testserver/server.py:Server:class:c771562e
+  recovered caller tests/testserver/server.py:52
+  recovered test tests/test_lowlevel.py:39
+  recovered test tests/test_lowlevel.py:63
+  recovered test tests/test_lowlevel.py:81
+  recovered test tests/test_lowlevel.py:99
+  recovered test tests/test_lowlevel.py:127
+  recovered test tests/test_lowlevel.py:192
+  recovered test tests/test_lowlevel.py:238
+  recovered test tests/test_lowlevel.py:290
+  recovered test tests/test_lowlevel.py:308
+  recovered test tests/test_lowlevel.py:342
+  recovered test tests/test_lowlevel.py:364
+  recovered test tests/test_lowlevel.py:407
+task py:tests/testserver/server.py:consume_socket_content:function:83522a6a
+  recovered caller tests/testserver/server.py:52
+  recovered test tests/test_lowlevel.py:39
+  recovered test tests/test_lowlevel.py:99
+  recovered test tests/test_lowlevel.py:127
+  recovered test tests/test_lowlevel.py:192
+  recovered test tests/test_lowlevel.py:238
+  recovered test tests/test_lowlevel.py:308
+  recovered test tests/test_lowlevel.py:364
+  recovered test tests/test_lowlevel.py:407
+
+caller recall: 2/2 = 1.000
+test recall: 20/20 = 1.000
