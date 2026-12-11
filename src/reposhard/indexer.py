@@ -60,13 +60,19 @@ def index(repo, out_dir):
     counts["skeleton.rl"] = _counts(db)
     db.close()
 
-    for name in ("deps.rl", "evolution.rl"):
-        path = os.path.join(out_dir, name)
-        if os.path.exists(path):
-            os.remove(path)
-        db = relate.connect(path)
-        counts[name] = _counts(db)
-        db.close()
+    deps_path = os.path.join(out_dir, "deps.rl")
+    if os.path.exists(deps_path):
+        os.remove(deps_path)
+    db = relate.connect(deps_path)
+    counts["deps.rl"] = _counts(db)
+    db.close()
+
+    from reposhard.evolution import write_evolution_shard
+    from reposhard.git_history import head_files, read_history
+
+    _, included, _ = read_history(repo)
+    counts["evolution.rl"] = write_evolution_shard(
+        os.path.join(out_dir, "evolution.rl"), included, head_files(repo))
 
     manifest = {
         "source_commit": commit,
