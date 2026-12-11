@@ -1,0 +1,35 @@
+"""Acceptance test for the JSON-checkpoint republish of deps.rl (M7.2, R-024)."""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def test_republished_deps_checkpoint():
+    web = ROOT / "shards" / "web" / "deps.rl"
+    assert web.exists(), "shards/web/deps.rl missing — the republish has not run"
+    manifest = json.loads(
+        (ROOT / "shards" / "generations" / "gen-76dfda3dbbe3-0adb2ca5" / "manifest.json")
+        .read_text())
+    want = manifest["shards"]["deps.rl"]
+    sys.path.insert(0, str(ROOT / "src"))
+    import relate
+    db = relate.connect(str(web), read_only=True)
+    nodes = next(iter(db.execute("MATCH (n) RETURN count(n) AS c")))["c"]
+    edges = next(iter(db.execute("MATCH ()-[r]->() RETURN count(r) AS c")))["c"]
+    db.close()
+    assert nodes == want["nodes"], (nodes, want["nodes"])
+    assert edges == want["edges"], (edges, want["edges"])
+
+
+def test_checkpoint_is_not_parquet():
+    """The Parquet checkpoint is refused by openBundle in the browser (the edge case);
+    the republished checkpoint must be JSON or Markdown, not Parquet."""
+    web = ROOT / "shards" / "web" / "deps.rl"
+    assert web.exists()
+    data = web.read_bytes()
+    assert data.find(b"PAR1") == -1, "Parquet checkpoint — refused by openBundle"
+    # the bundle carries a JSON codec marker and a graph.json checkpoint member
+    assert b'"codec": "json"' in data or b'"codec":"json"' in data, "no json codec marker"
+    assert b"graph.json" in data, "no graph.json checkpoint member"

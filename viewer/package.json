@@ -1,0 +1,10 @@
+{
+  "name": "reposhard-viewer",
+  "version": "0.1.0",
+  "private": true,
+  "description": "RepoShard WASM viewer: open a committed shard in the browser, zero network",
+  "dependencies": {
+    "@relate/relate-wasm": "file:/home/pauli/wspace/devpost/neo4j/relate/surfaces/relate-wasm/pkg",
+    "chrome-remote-interface": "0.34.0"
+  }
+}
