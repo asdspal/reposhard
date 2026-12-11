@@ -24,14 +24,22 @@ def python_files(repo):
 
 
 def module_summary(source):
+    """Blueprint 7.1: first line of the module docstring (empty if none), then
+    a space, then the public top-level names in source order separated by
+    spaces, truncated to 160 characters."""
     try:
-        doc = ast.get_docstring(ast.parse(source))
+        tree = ast.parse(source)
     except SyntaxError:
-        doc = None
-    if not doc:
         return ""
-    first = doc.split("\n", 1)[0].strip()
-    return first[:160]
+    doc = ast.get_docstring(tree)
+    first = doc.split("\n", 1)[0].strip() if doc else ""
+    names = [
+        node.name
+        for node in tree.body
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+        and not node.name.startswith("_")
+    ]
+    return (first + " " + " ".join(names))[:160]
 
 
 def discover_modules(repo):

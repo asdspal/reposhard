@@ -11,8 +11,9 @@ def test_tiny_module_rows():
     paths = [r["path"] for r in rows]
     assert paths == ["pkg/__init__.py", "pkg/mod.py"]
     by_path = {r["path"]: r for r in rows}
-    assert by_path["pkg/mod.py"]["summary"] == "Tiny fixture module."
-    assert by_path["pkg/__init__.py"]["summary"] == ""
+    # blueprint 7.1: docstring first line + " " + public top-level names
+    assert by_path["pkg/mod.py"]["summary"] == "Tiny fixture module. public_function"
+    assert by_path["pkg/__init__.py"]["summary"] == " "
     with open(FIXTURES / "tiny/pkg/mod.py") as fh:
         assert by_path["pkg/mod.py"]["loc"] == sum(1 for line in fh if line.strip())
 
