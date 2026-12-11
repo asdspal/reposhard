@@ -11,7 +11,7 @@ import os
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
-from reposhard.readpath import open_current
+from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import Snapshot
 from reposhard.statements import STATEMENTS
 from reposhard.tools.frontier import expand
@@ -94,7 +94,10 @@ def reposhard_blast_radius(out_dir, symbol_id, depth=None):
     except argmod.ArgumentError as exc:
         return error(exc.code)
     sid = valid["symbol_id"]
-    handle = open_current(out_dir)
+    try:
+        handle = open_current(out_dir)
+    except ReadFailure as exc:
+        return error(exc.code)
     try:
         with Snapshot(handle) as snap:
             seed = snap.execute("deps.rl", STATEMENTS["seed_symbol"], {"sid": sid})
@@ -103,8 +106,10 @@ def reposhard_blast_radius(out_dir, symbol_id, depth=None):
                 cands = snap.execute("deps.rl", STATEMENTS["candidates"],
                                      {"qname": qname, "path": qpath})
                 snap.recheck()
+                sha = shard_sha256(os.path.join(handle.gen_dir, "deps.rl"))
+                opened = {"name": "deps.rl", "sha256": sha, "generation": handle.generation}
                 return error("unknown_symbol",
-                             candidates=[c["id"] for c in cands][:5])
+                             candidates=[c["id"] for c in cands][:5], shard=opened)
             rows = []
             truncated = False
             seed_file_rows = snap.execute("deps.rl", STATEMENTS["seed_file"], {"sid": sid})
@@ -124,5 +129,7 @@ def reposhard_blast_radius(out_dir, symbol_id, depth=None):
             snap.recheck()
         sha = shard_sha256(os.path.join(handle.gen_dir, "deps.rl"))
         return success(rows, "deps.rl", sha, handle.generation, truncated=truncated)
+    except ReadFailure as exc:
+        return error(exc.code)
     finally:
         handle.close()

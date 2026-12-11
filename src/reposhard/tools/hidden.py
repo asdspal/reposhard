@@ -10,7 +10,7 @@ import os
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
-from reposhard.readpath import open_current
+from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import Snapshot
 
 HIDDEN_STATEMENT = (
@@ -29,13 +29,18 @@ def reposhard_hidden_coupling(out_dir, file_path, min_weight=None):
         valid = argmod.validate_hidden(file_path, min_weight)
     except argmod.ArgumentError as exc:
         return error(exc.code)
-    handle = open_current(out_dir)
+    try:
+        handle = open_current(out_dir)
+    except ReadFailure as exc:
+        return error(exc.code)
     try:
         with Snapshot(handle) as snap:
             exists = snap.execute("evolution.rl", FILE_EXISTS, {"path": valid["file_path"]})
             if not exists:
                 snap.recheck()
-                return error("unknown_file")
+                sha = shard_sha256(os.path.join(handle.gen_dir, "evolution.rl"))
+                opened = {"name": "evolution.rl", "sha256": sha, "generation": handle.generation}
+                return error("unknown_file", shard=opened)
             rows = [dict(r) for r in snap.execute(
                 "evolution.rl", HIDDEN_STATEMENT,
                 {"path": valid["file_path"], "min_weight": valid["min_weight"]})]
@@ -46,5 +51,7 @@ def reposhard_hidden_coupling(out_dir, file_path, min_weight=None):
             snap.recheck()
         sha = shard_sha256(os.path.join(handle.gen_dir, "evolution.rl"))
         return success(rows, "evolution.rl", sha, handle.generation, truncated=truncated)
+    except ReadFailure as exc:
+        return error(exc.code)
     finally:
         handle.close()

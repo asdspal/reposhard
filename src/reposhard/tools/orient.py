@@ -13,7 +13,7 @@ import re
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
-from reposhard.readpath import open_current
+from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import query as snapshot_query
 
 TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
@@ -73,7 +73,10 @@ def reposhard_orient(out_dir, query, k=None):
         valid = argmod.validate_orient(query, k)
     except argmod.ArgumentError as exc:
         return error(exc.code)
-    handle = open_current(out_dir)
+    try:
+        handle = open_current(out_dir)
+    except ReadFailure as exc:
+        return error(exc.code)
     try:
         qtokens = tokens(valid["query"])
         api_rows = snapshot_query(handle, "skeleton.rl", ORIENT_QUERY_SHAPES["public_api"])
@@ -87,5 +90,7 @@ def reposhard_orient(out_dir, query, k=None):
             rows.append(row)
         sha = shard_sha256(os.path.join(handle.gen_dir, "skeleton.rl"))
         return success(rows, "skeleton.rl", sha, handle.generation, truncated=truncated)
+    except ReadFailure as exc:
+        return error(exc.code)
     finally:
         handle.close()
