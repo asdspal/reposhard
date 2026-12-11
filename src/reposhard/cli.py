@@ -13,6 +13,12 @@ def main(argv=None):
     index_parser = sub.add_parser("index", help="index a repository into shard files")
     index_parser.add_argument("repo", help="path to the git repository to index")
     index_parser.add_argument("--out", required=True, help="output directory for the shards")
+    index_parser.add_argument("--vector", action="store_true",
+                              help="store module summary embeddings and build the vector index")
+    search_parser = sub.add_parser("search", help="nearest modules of a query text (vector mode)")
+    search_parser.add_argument("--out", required=True, help="shard directory of a completed index run")
+    search_parser.add_argument("--query", required=True, help="the query text")
+    search_parser.add_argument("--k", type=int, default=5, help="number of nearest modules")
     serve_parser = sub.add_parser("serve", help="serve the MCP tools")
     serve_parser.add_argument("transport", choices=["stdio", "http"], help="transport to serve")
     serve_parser.add_argument("--out", required=True,
@@ -55,7 +61,7 @@ def main(argv=None):
         from reposhard.summary import build_summary
 
         try:
-            manifest = index(args.repo, args.out)
+            manifest = index(args.repo, args.out, vector=args.vector)
         except ResourceLimit as exc:
             print(f"resource_limit: {exc}")
             return 1
@@ -69,6 +75,33 @@ def main(argv=None):
         print(build_summary(manifest.get("skipped", []),
                             is_shallow(args.repo), history_depth(args.repo)))
         return 0
+    if args.command == "search":
+        import json
+
+        from reposhard.readpath import ReadFailure, open_current
+
+        try:
+            handle = open_current(args.out)
+        except ReadFailure as exc:
+            print(json.dumps({"ok": False, "error": {"code": exc.code, "message": str(exc)}}))
+            return 1
+        try:
+            class _Shim:
+                def execute(self, statement, params=None):
+                    return handle.execute("skeleton.rl", statement)
+
+            db = _Shim()
+            from reposhard.vector import has_embeddings, search_modules
+            if not has_embeddings(db):
+                print(json.dumps({"ok": False, "error": {
+                    "code": "vector_disabled",
+                    "message": "the index was built without --vector; rebuild with --vector"}}))
+                return 0
+            rows = search_modules(db, args.query, args.k)
+            print(json.dumps({"ok": True, "rows": rows}))
+            return 0
+        finally:
+            handle.close()
     parser.print_help()
     return 0
 

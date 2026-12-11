@@ -163,11 +163,14 @@ def _counts(db):
     return nodes, edges
 
 
-def write_shards(rows, included, head, stage_dir):
+def write_shards(rows, included, head, stage_dir, vector=False):
     counts = {}
     skeleton_path = os.path.join(stage_dir, "skeleton.rl")
     db = relate.connect(skeleton_path)
     write_module_rows(db, rows["modules"])
+    if vector:
+        from reposhard.vector import write_embeddings
+        write_embeddings(db, rows["modules"])
     module_paths = {m["path"] for m in rows["modules"]}
     for rel, public in sorted(rows["public_by_file"].items()):
         if rel in module_paths:
@@ -209,7 +212,7 @@ def parse_in_worker(repo, memory_limit=2 * 1024**3, timeout=300):
             os.unlink(payload)
 
 
-def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300, fault=None):
+def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300, fault=None, vector=False):
     """Index the repository at repo into shard files under out_dir.
 
     The parse runs in the supervised worker; an over-limit batch raises
@@ -229,7 +232,7 @@ def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300, fault=None):
     # directory, so the rename in step 3 is atomic on one file system
     stage = tempfile.mkdtemp(prefix="tmp-", dir=out_dir)
     try:
-        counts = write_shards(rows, included, head, stage)
+        counts = write_shards(rows, included, head, stage, vector=vector)
         shards = {}
         from reposhard.generation import publish, shard_sha256
 
