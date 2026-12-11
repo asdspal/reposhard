@@ -111,7 +111,8 @@ if [ "${REPOSHARD_PUBLISH_SKIP_CHECK:-0}" != "1" ]; then
     echo "== clone verification =="
     python3 -m venv .venv
     .venv/bin/python -m pip install -q --upgrade pip
-    .venv/bin/python -m pip install -q -e . pytest==9.2.0 ruff==0.15.4 tiktoken==0.12.0
+    .venv/bin/python -m pip install -q relate-db==1.6.0 tiktoken==0.14.0 pytest==9.2.0 ruff==0.16.8
+    .venv/bin/python -m pip install -q -e .
     REPOSHARD_CLEAN_CLONE_DEPTH=1 sh scripts/check.sh
     echo "== README first-result query =="
     REPO_DIR=$(mktemp -d)
