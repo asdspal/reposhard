@@ -14,7 +14,7 @@ def read():
 def test_project_name_and_pitch():
     text = read()
     assert "RepoShard" in text
-    assert re.search(r"^#\s+RepoShard", text, re.M)
+    assert re.search(r"^#\s+RepoShard", text, re.MULTILINE)
 
 
 def test_use_case_and_relationships():
@@ -42,7 +42,7 @@ def test_prerequisites_and_first_result_block():
     assert "git" in text.lower()
     assert ".venv/bin/python -m pip install -e ." in text
     # the first-result commands sit in one fenced block under a first-result heading
-    m = re.search(r"^#+.*first result.*?\n(.*?)^```(\w*)\n(.*?)^```", text, re.M | re.S | re.I)
+    m = re.search(r"^#+.*first result.*?\n(.*?)^```(\w*)\n(.*?)^```", text, re.MULTILINE | re.DOTALL | re.IGNORECASE)
     assert m, "no fenced block under a first-result heading"
     block = m.group(3)
     assert "pip install -e ." in block
