@@ -106,19 +106,23 @@ def reposhard_blast_radius(out_dir, symbol_id, depth=None):
                 return error("unknown_symbol",
                              candidates=[c["id"] for c in cands][:5])
             rows = []
+            truncated = False
             seed_file_rows = snap.execute("deps.rl", STATEMENTS["seed_file"], {"sid": sid})
-            callers, _ctrunc = caller_rows(snap, sid, valid["depth"])
+            callers, ctrunc = caller_rows(snap, sid, valid["depth"])
             rows.extend(callers)
+            truncated = truncated or ctrunc
             if seed_file_rows:
-                imports, _itrunc = import_rows(snap, seed_file_rows[0]["path"], valid["depth"])
+                imports, itrunc = import_rows(snap, seed_file_rows[0]["path"], valid["depth"])
                 rows.extend(imports)
+                truncated = truncated or itrunc
             rows.extend(test_rows(snap, sid))
             rows = dedupe(rows)
             rows.sort(key=sort_key)
+            if len(rows) > RESPONSE_ROW_CAP:
+                truncated = True
             rows = rows[:RESPONSE_ROW_CAP]
             snap.recheck()
         sha = shard_sha256(os.path.join(handle.gen_dir, "deps.rl"))
-        # M3.8 adds the truncated flag semantics (OD-012 item 5)
-        return success(rows, "deps.rl", sha, handle.generation, truncated=False)
+        return success(rows, "deps.rl", sha, handle.generation, truncated=truncated)
     finally:
         handle.close()
