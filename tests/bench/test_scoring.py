@@ -131,6 +131,6 @@ def test_budget_exhausted_reason_when_arm_stopped_on_a_budget(tmp_path):
     out2 = tmp_path / "report2.json"
     proc = run_score(["--oracle-dir", str(ORACLE), "--results", str(rows2), "--out", str(out2)])
     report2 = json.loads(out2.read_text())
-    row = [r for r in report2["rows"] if r["arm"] == "A"][0]
+    row = next(r for r in report2["rows"] if r["arm"] == "A")
     assert row["success"] is True
     assert row["failure_reason"] is None
