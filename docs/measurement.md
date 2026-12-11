@@ -107,3 +107,37 @@ reduced-extraction 1x input. The shipped pipeline measured 63.9 s at 10x on the
 synthetic fixture against a modelled 11.36 s (5.63x), so the 100x wall-time figure is
 optimistic; the memory figure overestimates in the other direction (94.1 MB measured
 against 226.5 MB modelled at 10x). Both divergences are recorded in evidence M6.10.
+
+## Layout and transport comparison (M6.11, every number MEASURED)
+
+Same rows, same fixture (pinned psf/requests). Raw output: bench/reports/layout_compare.json.
+
+| Measure | Combined store | Three shards | Label |
+|---|---|---|---|
+| build seconds | 4.145 | 4.291 | MEASURED |
+| open seconds | 0.0167 | 0.0161 | MEASURED |
+| bytes | 905216 | 983040 | MEASURED |
+| orient-style query ms (median of 20) | 0.135 | 0.185 | MEASURED |
+
+The bytes reproduce the M6.8 values exactly (905216 combined, 983040 three
+shards) — cross-check of the two independent measurements. Rejected alternative: the
+combined store is the recorded fallback of D-016; three shards are kept for progressive
+disclosure and separate lifecycles. The byte difference favours combined
+(905216 vs 983040) but not decisively, and the blast-style scan-size gap of
+the spike does not apply because the shipped blast path uses the Symbol.id index.
+
+Transport latency (scripted host, n=30 per tool, the harness's own alpha/beta fixture;
+transport cost, not shard-size dependent — same procedure as the M4.10 runs):
+
+| Transport | Tool | p50 ms | p95 ms | Label |
+|---|---|---|---|---|
+| stdio | reposhard_blast_radius | 13.501 | 18.612 | MEASURED |
+| stdio | reposhard_hidden_coupling | 9.556 | 11.835 | MEASURED |
+| stdio | reposhard_orient | 9.663 | 13.569 | MEASURED |
+| http | reposhard_blast_radius | 12.962 | 15.57 | MEASURED |
+| http | reposhard_hidden_coupling | 9.941 | 12.086 | MEASURED |
+| http | reposhard_orient | 10.34 | 13.978 | MEASURED |
+
+Relate MCP comparison: UNRESOLVED — no `relate serve --mcp` CLI is pinned (SP-4), so the
+M0.8 result decides that no Relate MCP comparison is possible. This line is recorded as
+unresolved, not measured.

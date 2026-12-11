@@ -1,0 +1,58 @@
+{
+  "labels": {
+    "layout": "MEASURED",
+    "transport": "MEASURED"
+  },
+  "layout": {
+    "combined": {
+      "build_seconds": 4.145,
+      "bytes": 905216,
+      "open_seconds": 0.0167,
+      "orient_query_ms": 0.135
+    },
+    "three_shards": {
+      "build_seconds": 4.291,
+      "bytes": 983040,
+      "open_seconds": 0.0161,
+      "orient_query_ms": 0.185
+    }
+  },
+  "relate_mcp_comparison": "unresolved",
+  "relate_mcp_reason": "no relate serve --mcp CLI is pinned (SP-4); the M0.8 result decides that no Relate MCP comparison is possible",
+  "transport": {
+    "http": {
+      "raw_exit": 0,
+      "tools": {
+        "reposhard_blast_radius": {
+          "p50_ms": 12.962,
+          "p95_ms": 15.57
+        },
+        "reposhard_hidden_coupling": {
+          "p50_ms": 9.941,
+          "p95_ms": 12.086
+        },
+        "reposhard_orient": {
+          "p50_ms": 10.34,
+          "p95_ms": 13.978
+        }
+      }
+    },
+    "stdio": {
+      "raw_exit": 0,
+      "tools": {
+        "reposhard_blast_radius": {
+          "p50_ms": 13.501,
+          "p95_ms": 18.612
+        },
+        "reposhard_hidden_coupling": {
+          "p50_ms": 9.556,
+          "p95_ms": 11.835
+        },
+        "reposhard_orient": {
+          "p50_ms": 9.663,
+          "p95_ms": 13.569
+        }
+      }
+    }
+  }
+}
