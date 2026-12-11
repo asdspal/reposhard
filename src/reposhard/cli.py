@@ -14,14 +14,27 @@ def main(argv=None):
     index_parser.add_argument("repo", help="path to the git repository to index")
     index_parser.add_argument("--out", required=True, help="output directory for the shards")
     serve_parser = sub.add_parser("serve", help="serve the MCP tools")
-    serve_parser.add_argument("transport", choices=["stdio"], help="transport to serve")
+    serve_parser.add_argument("transport", choices=["stdio", "http"], help="transport to serve")
+    serve_parser.add_argument("--port", type=int, default=8765, help="HTTP listen port")
     serve_parser.add_argument("--shards", default="shards",
                               help="output directory of a completed index run")
     args = parser.parse_args(argv)
     if args.command == "serve":
-        from reposhard.mcp.dispatcher import dispatch
-        from reposhard.mcp.stdio import serve_streams
-        serve_streams(dispatch)
+        from reposhard.mcp.dispatcher import configure, dispatch
+        configure(args.shards)
+        if args.transport == "stdio":
+            from reposhard.mcp.stdio import serve_streams
+            serve_streams(dispatch)
+            return 0
+        from reposhard.mcp.http import make_server
+        try:
+            server = make_server("127.0.0.1", args.port)
+        except OSError as exc:
+            print(f"start failure: {exc}; the start hint: free the port or pass --port",
+                  file=sys.stderr)
+            return 1
+        print(f"reposhard serve http on 127.0.0.1:{args.port}", file=sys.stderr)
+        server.serve_forever()
         return 0
     if args.command == "index":
         from reposhard.errors import ResourceLimit
