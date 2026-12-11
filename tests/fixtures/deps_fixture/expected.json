@@ -1,0 +1,94 @@
+{
+  "fixture": "1_blueprint/spikes/deps_fixture",
+  "derived_by": "hand derivation under blueprint.md section 7.0a; positions checked against the source by fixture_check.py (ast, columns are col_offset, 0-based)",
+  "files": ["pkg/__init__.py", "pkg/a.py", "pkg/b.py", "pkg/c.py", "pkg/d.py", "pkg/e.py", "tests/test_a.py"],
+  "symbols": [
+    {"id": "py:pkg/a.py:call_one:function:3548e975", "file": "pkg/a.py", "qualified_name": "call_one", "kind": "function", "signature": "def call_one()", "start_line": 3, "start_column": 0},
+    {"id": "py:pkg/a.py:call_two:function:8f3607df", "file": "pkg/a.py", "qualified_name": "call_two", "kind": "function", "signature": "def call_two()", "start_line": 6, "start_column": 0},
+    {"id": "py:pkg/a.py:call_three:function:911c4645", "file": "pkg/a.py", "qualified_name": "call_three", "kind": "function", "signature": "def call_three()", "start_line": 9, "start_column": 0},
+    {"id": "py:pkg/b.py:f:function:259072e6", "file": "pkg/b.py", "qualified_name": "f", "kind": "function", "signature": "def f(x)", "start_line": 2, "start_column": 0},
+    {"id": "py:pkg/b.py:K:class:86be9a55", "file": "pkg/b.py", "qualified_name": "K", "kind": "class", "signature": "class K", "start_line": 4, "start_column": 0},
+    {"id": "py:pkg/b.py:K.m:method:3c1d2c20", "file": "pkg/b.py", "qualified_name": "K.m", "kind": "method", "signature": "def m(self)", "start_line": 5, "start_column": 4},
+    {"id": "py:pkg/b.py:K.n:method:113b32e0", "file": "pkg/b.py", "qualified_name": "K.n", "kind": "method", "signature": "def n(self)", "start_line": 7, "start_column": 4},
+    {"id": "py:pkg/c.py:h:function:26d70ed8", "file": "pkg/c.py", "qualified_name": "h", "kind": "function", "signature": "def h()", "start_line": 2, "start_column": 0},
+    {"id": "py:pkg/c.py:h:function:26d70ed8#2", "file": "pkg/c.py", "qualified_name": "h", "kind": "function", "signature": "def h()", "start_line": 4, "start_column": 0}
+  ],
+  "tests": [
+    {"id": "tests/test_a.py::test_call_one", "file": "tests/test_a.py", "name": "test_call_one", "start_line": 4, "start_column": 0, "signature": "def test_call_one()"},
+    {"id": "tests/test_a.py::test_f", "file": "tests/test_a.py", "name": "test_f", "start_line": 6, "start_column": 0, "signature": "def test_f()"},
+    {"id": "tests/test_a.py::test_k", "file": "tests/test_a.py", "name": "test_k", "start_line": 10, "start_column": 0, "signature": "def test_k()"}
+  ],
+  "defined_in_count": 9,
+  "calls": [
+    {"caller": "py:pkg/a.py:call_one:function:3548e975", "callee": "py:pkg/b.py:f:function:259072e6", "call_line": 4, "call_column": 4, "text": "g(1)"},
+    {"caller": "py:pkg/a.py:call_one:function:3548e975", "callee": "py:pkg/b.py:f:function:259072e6", "call_line": 5, "call_column": 4, "text": "g(2)"},
+    {"caller": "py:pkg/a.py:call_two:function:8f3607df", "callee": "py:pkg/b.py:f:function:259072e6", "call_line": 7, "call_column": 4, "text": "f(3)"},
+    {"caller": "py:pkg/b.py:K.m:method:3c1d2c20", "callee": "py:pkg/b.py:K.n:method:113b32e0", "call_line": 6, "call_column": 15, "text": "self.n()"}
+  ],
+  "imports": [
+    {"importer": "pkg/a.py", "imported": "pkg/b.py", "line": 2, "column": 0, "statement": "from .b import f as g, f"},
+    {"importer": "pkg/a.py", "imported": "pkg/c.py", "line": 8, "column": 0, "statement": "from .c import h"},
+    {"importer": "pkg/c.py", "imported": "pkg/b.py", "line": 1, "column": 0, "statement": "import pkg.b"},
+    {"importer": "pkg/c.py", "imported": "pkg/b.py", "line": 1, "column": 14, "statement": "from . import b as bb2"},
+    {"importer": "pkg/d.py", "imported": "pkg/c.py", "line": 1, "column": 0, "statement": "from .c import h"},
+    {"importer": "pkg/e.py", "imported": "pkg/d.py", "line": 1, "column": 0, "statement": "from .d import h"},
+    {"importer": "tests/test_a.py", "imported": "pkg/a.py", "line": 1, "column": 0, "statement": "from pkg.a import call_one"},
+    {"importer": "tests/test_a.py", "imported": "pkg/b.py", "line": 3, "column": 0, "statement": "from pkg import b as bb"}
+  ],
+  "tested_by": [
+    {"symbol": "py:pkg/a.py:call_one:function:3548e975", "test": "tests/test_a.py::test_call_one", "call_line": 5, "via": "direct name call"},
+    {"symbol": "py:pkg/b.py:f:function:259072e6", "test": "tests/test_a.py::test_f", "call_line": 7, "via": "module alias bb.f"},
+    {"symbol": "py:pkg/b.py:K:class:86be9a55", "test": "tests/test_a.py::test_k", "call_line": 11, "via": "module alias bb.K()"},
+    {"symbol": "py:pkg/b.py:K.m:method:3c1d2c20", "test": "tests/test_a.py::test_k", "call_line": 12, "via": "obj = bb.K() then obj.m()"}
+  ],
+  "unresolved": [
+    {"file": "pkg/a.py", "line": 1, "column": 0, "reason": "external_import", "text": "import os"},
+    {"file": "pkg/a.py", "line": 10, "column": 4, "reason": "ambiguous_name", "text": "h()", "candidates": ["py:pkg/c.py:h:function:26d70ed8", "py:pkg/c.py:h:function:26d70ed8#2"]},
+    {"file": "pkg/b.py", "line": 1, "column": 0, "reason": "external_import", "text": "import json"},
+    {"file": "pkg/c.py", "line": 3, "column": 11, "reason": "qualified_call_unsupported", "text": "pkg.b.f(0)"},
+    {"file": "tests/test_a.py", "line": 2, "column": 0, "reason": "external_import", "text": "import requests"},
+    {"file": "tests/test_a.py", "line": 9, "column": 4, "reason": "non_test_context", "text": "call_one()"}
+  ],
+  "blast": {
+    "pkg/b.py:f depth 1": [
+      {"relation": "caller", "file": "pkg/a.py", "line": 3, "column": 0, "call_line": 4, "call_column": 4, "signature": "def call_one()", "depth": 1, "node_id": "py:pkg/a.py:call_one:function:3548e975"},
+      {"relation": "caller", "file": "pkg/a.py", "line": 3, "column": 0, "call_line": 5, "call_column": 4, "signature": "def call_one()", "depth": 1, "node_id": "py:pkg/a.py:call_one:function:3548e975"},
+      {"relation": "caller", "file": "pkg/a.py", "line": 6, "column": 0, "call_line": 7, "call_column": 4, "signature": "def call_two()", "depth": 1, "node_id": "py:pkg/a.py:call_two:function:8f3607df"},
+      {"relation": "import", "file": "pkg/a.py", "line": 2, "column": 0, "call_line": null, "call_column": null, "signature": "from .b import f as g, f", "depth": 1, "node_id": "pkg/a.py"},
+      {"relation": "import", "file": "pkg/c.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "import pkg.b", "depth": 1, "node_id": "pkg/c.py"},
+      {"relation": "import", "file": "pkg/c.py", "line": 1, "column": 14, "call_line": null, "call_column": null, "signature": "from . import b as bb2", "depth": 1, "node_id": "pkg/c.py"},
+      {"relation": "import", "file": "tests/test_a.py", "line": 3, "column": 0, "call_line": null, "call_column": null, "signature": "from pkg import b as bb", "depth": 1, "node_id": "tests/test_a.py"},
+      {"relation": "test", "file": "tests/test_a.py", "line": 6, "column": 0, "call_line": null, "call_column": null, "signature": "def test_f()", "depth": 1, "node_id": "tests/test_a.py::test_f"}
+    ],
+    "pkg/b.py:f depth 2 adds": [
+      {"relation": "import", "file": "pkg/a.py", "line": 8, "column": 0, "call_line": null, "call_column": null, "signature": "from .c import h", "depth": 2, "node_id": "pkg/a.py"},
+      {"relation": "import", "file": "pkg/d.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from .c import h", "depth": 2, "node_id": "pkg/d.py"},
+      {"relation": "import", "file": "tests/test_a.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from pkg.a import call_one", "depth": 2, "node_id": "tests/test_a.py"}
+    ],
+    "pkg/b.py:f depth 3 adds": [
+      {"relation": "import", "file": "pkg/e.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from .d import h", "depth": 3, "node_id": "pkg/e.py"}
+    ],
+    "pkg/b.py:K.n depth 3": [
+      {"relation": "caller", "file": "pkg/b.py", "line": 5, "column": 4, "call_line": 6, "call_column": 15, "signature": "def m(self)", "depth": 1, "node_id": "py:pkg/b.py:K.m:method:3c1d2c20"},
+      {"relation": "import", "file": "pkg/a.py", "line": 2, "column": 0, "call_line": null, "call_column": null, "signature": "from .b import f as g, f", "depth": 1, "node_id": "pkg/a.py"},
+      {"relation": "import", "file": "pkg/c.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "import pkg.b", "depth": 1, "node_id": "pkg/c.py"},
+      {"relation": "import", "file": "pkg/c.py", "line": 1, "column": 14, "call_line": null, "call_column": null, "signature": "from . import b as bb2", "depth": 1, "node_id": "pkg/c.py"},
+      {"relation": "import", "file": "tests/test_a.py", "line": 3, "column": 0, "call_line": null, "call_column": null, "signature": "from pkg import b as bb", "depth": 1, "node_id": "tests/test_a.py"},
+      {"relation": "import", "file": "pkg/a.py", "line": 8, "column": 0, "call_line": null, "call_column": null, "signature": "from .c import h", "depth": 2, "node_id": "pkg/a.py"},
+      {"relation": "import", "file": "pkg/d.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from .c import h", "depth": 2, "node_id": "pkg/d.py"},
+      {"relation": "import", "file": "tests/test_a.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from pkg.a import call_one", "depth": 2, "node_id": "tests/test_a.py"},
+      {"relation": "import", "file": "pkg/e.py", "line": 1, "column": 0, "call_line": null, "call_column": null, "signature": "from .d import h", "depth": 3, "node_id": "pkg/e.py"}
+    ]
+  },
+  "expected_row_counts": {
+    "pkg/b.py:f depth 1": 8,
+    "pkg/b.py:f depth 2": 11,
+    "pkg/b.py:f depth 3": 12,
+    "pkg/b.py:K.n depth 3": 9
+  },
+  "selection_proof": {
+    "qualifying_symbols": ["py:pkg/b.py:f:function:259072e6"],
+    "K.n": "has direct caller K.m and no direct TESTED_BY; its test test_k is reachable only at depth 2 through K.m and is not in any truth or predicted set",
+    "a.call_one": "no direct caller; not selected"
+  }
+}

@@ -1,0 +1,47 @@
+PASS call 'g(1)' at pkg/a.py:4:4
+PASS call 'g(2)' at pkg/a.py:5:4
+PASS call 'f(3)' at pkg/a.py:7:4
+PASS call 'self.n()' at pkg/b.py:6:15
+PASS import 'from .b import f as g, f' at pkg/a.py:2:0
+PASS import 'from .c import h' at pkg/a.py:8:0
+PASS import 'import pkg.b' at pkg/c.py:1:0
+PASS import 'from . import b as bb2' at pkg/c.py:1:14
+PASS import 'from .c import h' at pkg/d.py:1:0
+PASS import 'from .d import h' at pkg/e.py:1:0
+PASS import 'from pkg.a import call_one' at tests/test_a.py:1:0
+PASS import 'from pkg import b as bb' at tests/test_a.py:3:0
+PASS unresolved external_import 'import os' at pkg/a.py:1:0
+PASS unresolved ambiguous_name 'h()' at pkg/a.py:10:4
+PASS unresolved external_import 'import json' at pkg/b.py:1:0
+PASS unresolved qualified_call_unsupported 'pkg.b.f(0)' at pkg/c.py:3:11
+PASS unresolved external_import 'import requests' at tests/test_a.py:2:0
+PASS unresolved non_test_context 'call_one()' at tests/test_a.py:9:4
+PASS production definitions 9 equal expected symbols 9
+PASS symbol call_one at pkg/a.py:3:0
+PASS symbol call_two at pkg/a.py:6:0
+PASS symbol call_three at pkg/a.py:9:0
+PASS symbol f at pkg/b.py:2:0
+PASS symbol K at pkg/b.py:4:0
+PASS symbol K.m at pkg/b.py:5:4
+PASS symbol K.n at pkg/b.py:7:4
+PASS symbol h at pkg/c.py:2:0
+PASS symbol h at pkg/c.py:4:0
+PASS test test_call_one at tests/test_a.py:4:0
+PASS test test_f at tests/test_a.py:6:0
+PASS test test_k at tests/test_a.py:10:0
+PASS test functions ['test_call_one', 'test_f', 'test_k'] equal expected tests
+PASS tested_by call at tests/test_a.py:5 (direct name call)
+PASS tested_by call at tests/test_a.py:7 (module alias bb.f)
+PASS tested_by call at tests/test_a.py:11 (module alias bb.K())
+PASS tested_by call at tests/test_a.py:12 (obj = bb.K() then obj.m())
+PASS CALLS count 4 (two g calls, one f call, one self.n call)
+PASS IMPORTS count 8, one per import statement
+PASS TESTED_BY count 4, one per symbol and test pair
+PASS DEFINED_IN count equals symbol count
+PASS blast b.f depth 1 rows 8 equal 8
+PASS blast b.f depth 2 rows 11 equal 11
+PASS blast b.f depth 3 rows 12 equal 12
+PASS blast K.n depth 3 rows 9 equal 9
+PASS K.n depth 3 has no test row (test_k is reachable only at depth 2)
+PASS depth 2 and depth 3 import results differ by exactly the e.py row
+RESULT: PASS
