@@ -1,0 +1,23 @@
+{
+  "base_commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/coordinates/sky_coordinate.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/coordinates/tests/test_sky_coord.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/coordinates/tests/test_sky_coord.py::test_subclass_property_exception_error"
+  ],
+  "task_id": "astropy__astropy-14096"
+}

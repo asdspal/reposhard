@@ -1,0 +1,28 @@
+{
+  "base_commit": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/table/table.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/table/tests/test_mixin.py"
+    },
+    {
+      "kind": "test",
+      "path": "astropy/table/tests/test_table.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/table/tests/test_mixin.py::test_ndarray_mixin[False]",
+    "astropy/table/tests/test_table.py::test_structured_masked_column"
+  ],
+  "task_id": "astropy__astropy-13236"
+}

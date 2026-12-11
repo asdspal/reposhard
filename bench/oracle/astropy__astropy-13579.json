@@ -1,0 +1,23 @@
+{
+  "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py::test_coupled_world_slicing"
+  ],
+  "task_id": "astropy__astropy-13579"
+}

@@ -1,0 +1,23 @@
+{
+  "base_commit": "19cc80471739bcb67b7e8099246b391c355023ee",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/io/ascii/html.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/io/ascii/tests/test_html.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/io/ascii/tests/test_html.py::test_write_table_formatted_columns"
+  ],
+  "task_id": "astropy__astropy-13453"
+}

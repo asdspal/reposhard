@@ -1,0 +1,24 @@
+{
+  "base_commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/modeling/separable.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/modeling/tests/test_separable.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/modeling/tests/test_separable.py::test_separable[compound_model6-result6]",
+    "astropy/modeling/tests/test_separable.py::test_separable[compound_model9-result9]"
+  ],
+  "task_id": "astropy__astropy-12907"
+}

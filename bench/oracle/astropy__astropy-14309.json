@@ -1,0 +1,23 @@
+{
+  "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/io/fits/connect.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/io/fits/tests/test_connect.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/io/fits/tests/test_connect.py::test_is_fits_gh_14305"
+  ],
+  "task_id": "astropy__astropy-14309"
+}

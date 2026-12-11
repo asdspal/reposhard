@@ -1,0 +1,23 @@
+{
+  "base_commit": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/timeseries/core.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/timeseries/tests/test_sampled.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/timeseries/tests/test_sampled.py::test_required_columns"
+  ],
+  "task_id": "astropy__astropy-13033"
+}

@@ -1,0 +1,38 @@
+{
+  "base_commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+  "derivation": {
+    "source": "patch field of the SWE-bench Verified row (the gold patch)",
+    "tests": "test_patch field plus the FAIL_TO_PASS test list"
+  },
+  "expected_source_files": [
+    {
+      "kind": "code",
+      "path": "astropy/coordinates/builtin_frames/__init__.py"
+    },
+    {
+      "kind": "code",
+      "path": "astropy/coordinates/builtin_frames/intermediate_rotation_transforms.py"
+    },
+    {
+      "kind": "code",
+      "path": "astropy/coordinates/builtin_frames/itrs.py"
+    },
+    {
+      "kind": "code",
+      "path": "astropy/coordinates/builtin_frames/itrs_observed_transforms.py"
+    }
+  ],
+  "expected_test_files": [
+    {
+      "kind": "test",
+      "path": "astropy/coordinates/tests/test_intermediate_transformations.py"
+    }
+  ],
+  "fail_to_pass": [
+    "astropy/coordinates/tests/test_intermediate_transformations.py::test_itrs_topo_to_altaz_with_refraction",
+    "astropy/coordinates/tests/test_intermediate_transformations.py::test_itrs_topo_to_hadec_with_refraction",
+    "astropy/coordinates/tests/test_intermediate_transformations.py::test_cirs_itrs_topo",
+    "astropy/coordinates/tests/test_intermediate_transformations.py::test_itrs_straight_overhead"
+  ],
+  "task_id": "astropy__astropy-13398"
+}
