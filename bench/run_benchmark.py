@@ -81,7 +81,7 @@ def extract_targets_a(report):
 
 
 def extract_targets_b(report):
-    targets = set()
+    targets = set(report.get("orient_files", []))
     for row in report.get("rows", []):
         for key in ("file", "path", "file_path"):
             if isinstance(row.get(key), str):
@@ -95,7 +95,8 @@ def output_text_a(report):
 
 
 def output_text_b(report):
-    return json.dumps(report.get("rows", []), sort_keys=True)
+    return json.dumps({"orient_files": report.get("orient_files", []),
+                       "rows": report.get("rows", [])}, sort_keys=True)
 
 
 def run_one_task(row, repo_url, issues_dir, gens_dir, work):

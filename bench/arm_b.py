@@ -59,6 +59,7 @@ def run_arm_b(issue_path, terms_path, shards, overrides=None):
                 rows_out.append(brow)
     report = {
         "selected": sorted(r["name"] for r in selected),
+        "orient_files": sorted({r["path"] for r in api_rows if isinstance(r.get("path"), str)}),
         "invalid_selection": invalid,
         "rows": rows_out,
     }
