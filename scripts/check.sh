@@ -34,8 +34,9 @@ W=$(mktemp -d)
 trap 'rm -rf "$W"' EXIT
 sh scripts/isolated_fixture.sh tests/fixtures/tiny "$W/tiny" >/dev/null
 .venv/bin/python -m reposhard index "$W/tiny" --out "$W/out"
+GEN=$(cat "$W/out/current")
 for f in skeleton.rl deps.rl evolution.rl manifest.json; do
-    [ -f "$W/out/$f" ] || { echo "FAIL: missing $f" >&2; exit 1; }
+    [ -f "$W/out/generations/$GEN/$f" ] || { echo "FAIL: missing $f in $GEN" >&2; exit 1; }
 done
-echo "walking skeleton: three shards and manifest.json present"
+echo "walking skeleton: generation $GEN complete behind the current pointer"
 echo "CHECK_PASS"

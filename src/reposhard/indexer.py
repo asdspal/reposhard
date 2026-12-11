@@ -6,7 +6,6 @@ into the output directory with node/edge counts, byte sizes and sha256 hashes.
 """
 
 import ast
-import hashlib
 import json
 import os
 import shutil
@@ -210,7 +209,7 @@ def parse_in_worker(repo, memory_limit=2 * 1024**3, timeout=300):
             os.unlink(payload)
 
 
-def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300):
+def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300, fault=None):
     """Index the repository at repo into shard files under out_dir.
 
     The parse runs in the supervised worker; an over-limit batch raises
@@ -218,35 +217,44 @@ def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300):
     (OD-010 item 3).
     """
     os.makedirs(out_dir, exist_ok=True)
+    for entry in os.listdir(out_dir):
+        if entry.startswith("tmp-"):
+            shutil.rmtree(os.path.join(out_dir, entry), ignore_errors=True)
     commit = source_commit(repo)
     rows = parse_in_worker(repo, memory_limit=memory_limit, timeout=timeout)
     _, included, _ = read_history(repo)
     head = head_files(repo)
 
-    stage = tempfile.mkdtemp(prefix="reposhard-stage-")
+    # 7.6 step 1: the build happens in a temp directory under the output
+    # directory, so the rename in step 3 is atomic on one file system
+    stage = tempfile.mkdtemp(prefix="tmp-", dir=out_dir)
     try:
         counts = write_shards(rows, included, head, stage)
         shards = {}
+        from reposhard.generation import publish, shard_sha256
+
         for name in ("skeleton.rl", "deps.rl", "evolution.rl"):
-            with open(os.path.join(stage, name), "rb") as fh:
-                blob = fh.read()
+            path = os.path.join(stage, name)
             nodes, edges = counts[name]
             shards[name] = {
                 "nodes": nodes,
                 "edges": edges,
-                "bytes": len(blob),
-                "sha256": hashlib.sha256(blob).hexdigest(),
+                "bytes": os.path.getsize(path),
+                "sha256": shard_sha256(path),
             }
-        manifest = {
-            "source_commit": commit,
-            "schema_version": 1,
-            "shards": shards,
-        }
-        with open(os.path.join(stage, "manifest.json"), "w") as fh:
-            json.dump(manifest, fh, indent=2, sort_keys=True)
-        for name in ("skeleton.rl", "deps.rl", "evolution.rl", "manifest.json"):
-            shutil.copy2(os.path.join(stage, name), os.path.join(out_dir, name))
-    finally:
-        shutil.rmtree(stage, ignore_errors=True)
-    manifest["skipped"] = rows["skipped"]
+
+        result = publish(out_dir, stage, commit, 1, shards, fault=fault)
+    except Exception:
+        if os.path.isdir(stage):
+            shutil.rmtree(stage, ignore_errors=True)
+        raise
+    manifest = {
+        "generation": result["generation"],
+        "source_commit": commit,
+        "schema_version": 1,
+        "shards": shards,
+        "skipped": rows["skipped"],
+        "publish_status": result["status"],
+        "id8": result["id8"],
+    }
     return manifest

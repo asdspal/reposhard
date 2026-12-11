@@ -37,21 +37,24 @@ def test_walking_skeleton(tmp_path):
         text=True,
     )
     assert proc.returncode == 0, proc.stderr
+    # OD-014 item 2: shards live in the generation directory behind the pointer
+    generation = (out / "current").read_text().strip()
+    gen = out / "generations" / generation
     for name in ("skeleton.rl", "deps.rl", "evolution.rl", "manifest.json"):
-        assert (out / name).exists(), name
-    manifest = json.loads((out / "manifest.json").read_text())
+        assert (gen / name).exists(), name
+    manifest = json.loads((gen / "manifest.json").read_text())
     assert manifest["source_commit"] == commit
 
     import relate
 
-    db = relate.connect(str(out / "skeleton.rl"), read_only=True)
+    db = relate.connect(str(gen / "skeleton.rl"), read_only=True)
     modules = list(db.execute("MATCH (m:Module) RETURN m.path AS p ORDER BY p"))
     db.close()
     assert {"p": "pkg/mod.py"} in modules
 
     counts = {}
     for name in ("skeleton.rl", "deps.rl", "evolution.rl"):
-        db = relate.connect(str(out / name), read_only=True)
+        db = relate.connect(str(gen / name), read_only=True)
         nodes = next(iter(db.execute("MATCH (n) RETURN count(n) AS c")))["c"]
         db.close()
         counts[name] = nodes

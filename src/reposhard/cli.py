@@ -26,6 +26,8 @@ def main(argv=None):
             print(f"resource_limit: {exc}")
             return 1
         print(f"indexed {args.repo}")
+        print("generation: {} ({})".format(manifest["generation"], manifest["publish_status"]))
+        print("id8: {}".format(manifest["id8"]))
         print("source_commit: {}".format(manifest["source_commit"]))
         for name in sorted(manifest["shards"]):
             shard = manifest["shards"][name]

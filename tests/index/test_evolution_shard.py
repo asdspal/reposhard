@@ -74,11 +74,13 @@ def test_cli_index_writes_evolution(tmp_path):
         text=True,
     )
     assert proc.returncode == 0, proc.stderr
-    db = relate.connect(str(out / "evolution.rl"), read_only=True)
+    generation = (out / "current").read_text().strip()
+    gen = out / "generations" / generation
+    db = relate.connect(str(gen / "evolution.rl"), read_only=True)
     file_nodes = list(db.execute("MATCH (f:File) RETURN f.path AS p, f.churn_score AS c ORDER BY p"))
     db.close()
     paths = {row["p"] for row in file_nodes}
     assert "pkg/mod.py" in paths
     assert all(row["c"] == 1 for row in file_nodes)  # one single included commit
-    manifest = json.loads((out / "manifest.json").read_text())
+    manifest = json.loads((gen / "manifest.json").read_text())
     assert manifest["shards"]["evolution.rl"]["nodes"] == len(file_nodes)
