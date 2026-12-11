@@ -15,7 +15,9 @@ def main(argv=None):
     index_parser.add_argument("--out", required=True, help="output directory for the shards")
     args = parser.parse_args(argv)
     if args.command == "index":
+        from reposhard.git_history import history_depth, is_shallow
         from reposhard.indexer import index
+        from reposhard.summary import build_summary
 
         manifest = index(args.repo, args.out)
         print(f"indexed {args.repo}")
@@ -23,6 +25,8 @@ def main(argv=None):
         for name in sorted(manifest["shards"]):
             shard = manifest["shards"][name]
             print("{}: nodes={} edges={}".format(name, shard["nodes"], shard["edges"]))
+        print(build_summary(manifest.get("skipped", []),
+                            is_shallow(args.repo), history_depth(args.repo)))
         return 0
     parser.print_help()
     return 0

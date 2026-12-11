@@ -28,10 +28,10 @@ from reposhard.deps import (
 )
 from reposhard.evolution import write_evolution_shard
 from reposhard.git_history import head_files, read_history
+from reposhard.limits import ast_depth, classify_path, extension_of
 from reposhard.names import repo_module_files
 from reposhard.skeleton import (
     discover_modules,
-    python_files,
     write_module_rows,
     write_public_api_rows,
 )
@@ -53,9 +53,21 @@ def is_public_row(row):
     return all(not part.startswith("_") for part in row["qualname"].split("."))
 
 
+def all_files(repo):
+    out = []
+    for base, dirs, files in os.walk(repo):
+        dirs[:] = sorted(d for d in dirs if d not in (".git", "__pycache__"))
+        for name in sorted(files):
+            out.append(os.path.relpath(os.path.join(base, name), repo).replace(os.sep, "/"))
+    return sorted(out)
+
+
 def collect(repo):
-    """Parse the repository and collect every row set (no database writes)."""
-    rels = python_files(repo)
+    """Parse the repository and collect every row set (no database writes).
+
+    Every file is classified with limits.py before it is parsed; each skip
+    gives one reason and the records feed the index summary (14.2).
+    """
     index = repo_module_files(repo)
     files = []
     symbols = []
@@ -64,17 +76,36 @@ def collect(repo):
     import_rows = []
     unresolved = []
     skipped = []
-    trees = {}
-    for rel in rels:
+    for rel in all_files(repo):
         full = os.path.join(repo, rel)
-        with open(full, errors="replace") as fh:
-            source = fh.read()
+        size = os.path.getsize(full)
+        if not rel.endswith(".py"):
+            reason = classify_path(rel, size, None)
+            skipped.append({"path": rel, "reason": reason, "extension": extension_of(rel)})
+            continue
+        if size > 2 * 1024 * 1024:
+            skipped.append({"path": rel, "reason": "file_too_large", "extension": ".py"})
+            continue
+        with open(full, "rb") as fh:
+            raw = fh.read()
+        try:
+            source = raw.decode("utf-8")
+            encoding_failed = False
+        except UnicodeDecodeError:
+            source = raw.decode("utf-8", errors="replace")
+            encoding_failed = True
+        if encoding_failed:
+            skipped.append({"path": rel, "reason": "parse_error", "extension": ".py"})
+            continue
         try:
             tree = ast.parse(source)
-        except SyntaxError:
-            skipped.append({"path": rel, "reason": "parse_error"})
+        except (SyntaxError, ValueError):
+            skipped.append({"path": rel, "reason": "parse_error", "extension": ".py"})
             continue
-        trees[rel] = tree
+        depth = ast_depth(tree)
+        if depth > 100:
+            skipped.append({"path": rel, "reason": "too_deep", "extension": ".py"})
+            continue
         files.append(rel)
         if is_test_file(rel):
             tests.extend(extract_tests(rel, tree))
@@ -87,7 +118,10 @@ def collect(repo):
         unresolved.extend(iunres)
     result = resolve_repo_calls(repo, files, index, symbols_by_file)
     unresolved.extend(result["unresolved"])
-    modules = discover_modules(repo)
+    # modules only for files that entered the graph: a skipped file contributes
+    # no node of any kind (blueprint 14.2, OD-004 item 1)
+    indexed = set(files)
+    modules = [m for m in discover_modules(repo) if m["path"] in indexed]
     public_by_file = {
         rel: [r for r in rows if is_public_row(r)]
         for rel, rows in symbols_by_file.items()
@@ -172,4 +206,5 @@ def index(repo, out_dir):
             shutil.copy2(os.path.join(stage, name), os.path.join(out_dir, name))
     finally:
         shutil.rmtree(stage, ignore_errors=True)
+    manifest["skipped"] = rows["skipped"]
     return manifest
