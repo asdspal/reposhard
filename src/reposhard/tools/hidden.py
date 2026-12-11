@@ -10,6 +10,7 @@ import os
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
+from reposhard.query_budget import QueryTimeout
 from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import Snapshot
 
@@ -53,5 +54,7 @@ def reposhard_hidden_coupling(out_dir, file_path, min_weight=None):
         return success(rows, "evolution.rl", sha, handle.generation, truncated=truncated)
     except ReadFailure as exc:
         return error(exc.code)
+    except QueryTimeout:
+        return error("query_timeout")
     finally:
         handle.close()

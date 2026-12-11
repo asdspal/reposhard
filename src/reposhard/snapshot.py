@@ -13,10 +13,17 @@ import hashlib
 import os
 import shutil
 import tempfile
+import time
 
 import relate
 
 from reposhard.generation import canonical_shard_bytes, shard_sha256
+from reposhard.query_budget import (
+    CALL_BUDGET_MS,
+    STATEMENT_BUDGET_S,
+    QueryTimeout,
+    is_timeout_error,
+)
 from reposhard.readpath import QUERY_COUNTER, ReadFailure
 
 SNAPSHOT_ROOT = os.path.join(tempfile.gettempdir(), "reposhard-snapshots")
@@ -41,6 +48,7 @@ class Snapshot:
         self._dbs = {}
 
     def __enter__(self):
+        self._deadline = time.monotonic() + CALL_BUDGET_MS / 1000.0
         handle = self.handle
         blobs = {}
         for name, entry in sorted(handle.manifest["shards"].items()):
@@ -66,10 +74,22 @@ class Snapshot:
         if shard not in self._dbs:
             self._dbs[shard] = relate.connect(
                 os.path.join(self.dir, shard), read_only=True)
+        conn = self._dbs[shard]
+        # the per-call budget (NFR-15): each statement gets at most the time
+        # left in the call, never more than the 5.0 s statement timeout
+        remaining = self._deadline - time.monotonic()
+        if remaining <= 0:
+            raise QueryTimeout("per-call budget exhausted")
+        conn.statement_timeout = min(STATEMENT_BUDGET_S, remaining)
         QUERY_COUNTER[0] += 1
-        if params:
-            return list(self._dbs[shard].execute(statement, params))
-        return list(self._dbs[shard].execute(statement))
+        try:
+            if params:
+                return list(conn.execute(statement, params))
+            return list(conn.execute(statement))
+        except Exception as exc:
+            if is_timeout_error(exc):
+                raise QueryTimeout(str(exc)[:200])
+            raise
 
     def recheck(self):
         handle = self.handle
@@ -118,10 +138,16 @@ def query(handle, shard, statement, inject_hook=None):
                 fh.write(data)
             os.chmod(target, 0o400)
         db = relate.connect(os.path.join(snap, shard), read_only=True)
+        db.statement_timeout = STATEMENT_BUDGET_S
         try:
             hook("after_open")
             QUERY_COUNTER[0] += 1
-            rows = list(db.execute(statement))
+            try:
+                rows = list(db.execute(statement))
+            except Exception as exc:
+                if is_timeout_error(exc):
+                    raise QueryTimeout(str(exc)[:200])
+                raise
             hook("after_query")
         finally:
             db.close()

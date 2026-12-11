@@ -11,6 +11,7 @@ import os
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
+from reposhard.query_budget import QueryTimeout
 from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import Snapshot
 from reposhard.statements import STATEMENTS
@@ -131,5 +132,7 @@ def reposhard_blast_radius(out_dir, symbol_id, depth=None):
         return success(rows, "deps.rl", sha, handle.generation, truncated=truncated)
     except ReadFailure as exc:
         return error(exc.code)
+    except QueryTimeout:
+        return error("query_timeout")
     finally:
         handle.close()

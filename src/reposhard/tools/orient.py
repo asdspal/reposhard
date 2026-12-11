@@ -13,6 +13,7 @@ import re
 from reposhard import args as argmod
 from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
+from reposhard.query_budget import QueryTimeout
 from reposhard.readpath import ReadFailure, open_current
 from reposhard.snapshot import query as snapshot_query
 
@@ -92,5 +93,7 @@ def reposhard_orient(out_dir, query, k=None):
         return success(rows, "skeleton.rl", sha, handle.generation, truncated=truncated)
     except ReadFailure as exc:
         return error(exc.code)
+    except QueryTimeout:
+        return error("query_timeout")
     finally:
         handle.close()
