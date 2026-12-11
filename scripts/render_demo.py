@@ -114,7 +114,7 @@ def render():
                 break
         return state
 
-    header = "RepoShard demo — index a repository, then ask its graph through MCP"
+    header = "RepoShard — measured agent improvement, then the product in action"
     for i in range(nframes):
         now = i / FPS
         img = Image.new("RGB", (W, H), BG)
