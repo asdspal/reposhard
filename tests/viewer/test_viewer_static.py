@@ -1,0 +1,43 @@
+"""Acceptance test for the viewer page statics (M7.3, R-024)."""
+import hashlib
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+WEB = ROOT / "viewer" / "web"
+PKG = Path("/home/pauli/wspace/devpost/neo4j/relate/surfaces/relate-wasm/pkg")
+
+MICROCOPY = ("The shard stayed on this computer; no network request was made "
+             "after the page assets loaded.")
+
+
+def test_page_exists_and_microcopy_exact():
+    html = WEB / "index.html"
+    assert html.exists(), "viewer/web/index.html missing"
+    text = html.read_text()
+    assert MICROCOPY in text, "the microcopy must match OD-006 item 12 byte for byte"
+
+
+def test_no_external_url():
+    for name in ("index.html", "viewer.js"):
+        text = (WEB / name).read_text()
+        urls = re.findall(r"https?://[^\s\"'<>)]+" , text)
+        assert not urls, f"external URLs in {name}: {urls}"
+
+
+def test_open_disabled_during_read():
+    js = (WEB / "viewer.js").read_text()
+    assert "arrayBuffer" in js, "the file must be read with file.arrayBuffer()"
+    assert "openBundle" in js, "the bytes must go to RelateDb.openBundle"
+    # Open is disabled while a read runs
+    assert re.search(r"open\.disabled\s*=\s*true|openBtn\.disabled\s*=\s*true", js), \
+        "Open is not disabled in the read code path"
+
+
+def test_package_files_copied_unchanged():
+    for name in ("relate.js", "relate_bg.wasm", "envelope.js"):
+        copied = WEB / name
+        assert copied.exists(), f"{name} not copied into viewer/web"
+        want = hashlib.sha256((PKG / name).read_bytes()).hexdigest()
+        got = hashlib.sha256(copied.read_bytes()).hexdigest()
+        assert got == want, f"{name} differs from the built package"

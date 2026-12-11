@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RepoShard shard viewer</title>
+</head>
+<body>
+<h1>RepoShard shard viewer</h1>
+<p id="microcopy">The shard stayed on this computer; no network request was made after the page assets loaded.</p>
+<input type="file" id="file" accept=".rl">
+<button id="open" disabled>Open</button>
+<pre id="result"></pre>
+<pre id="error"></pre>
+<script type="module" src="viewer.js"></script>
+<script type="module">
+  // enable Open only after the page assets (the wasm module) have loaded
+  import('./viewer.js').then(() => { document.getElementById('open').disabled = false; });
+</script>
+</body>
+</html>
