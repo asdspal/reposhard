@@ -54,3 +54,35 @@ def write_module_rows(db, rows):
             "UNWIND $rows AS r CREATE (:Module {path: r.path, summary: r.summary, loc: r.loc})",
             {"rows": rows},
         )
+
+
+def write_public_api_rows(db, module_path, rows):
+    """Write PublicAPI rows and EXPOSES edges for one module.
+
+    An EXPOSES row whose module differs from its PublicAPI is rejected
+    (OD-006 item 6, OD-010 item 4).
+    """
+    for row in rows:
+        if not row["id"].startswith(f"py:{module_path}:"):
+            raise ValueError(f"EXPOSES module mismatch: {row['id']} under {module_path}")
+    params = [
+        {
+            "module_path": module_path,
+            "id": row["id"],
+            "name": row["qualname"],
+            "kind": row["kind"],
+            "api_kind": row["kind"],
+            "start_line": row["start_line"],
+            "signature": row["signature"],
+        }
+        for row in rows
+    ]
+    if params:
+        db.execute(
+            "UNWIND $rows AS r "
+            "MATCH (m:Module {path: r.module_path}) "
+            "CREATE (p:PublicAPI {id: r.id, name: r.name, kind: r.kind, api_kind: r.api_kind,"
+            " module_path: r.module_path, start_line: r.start_line, signature: r.signature}) "
+            "CREATE (m)-[:EXPOSES]->(p)",
+            {"rows": params},
+        )
