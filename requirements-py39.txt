@@ -1,0 +1,3 @@
+pytest==8.4.2
+relate-db==1.6.0
+tiktoken==0.14.0
