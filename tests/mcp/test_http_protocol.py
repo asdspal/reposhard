@@ -136,8 +136,8 @@ def test_loopback_origin_is_accepted(server):
 def test_authorization_header_has_no_effect(server):
     # no credential is stored; a supplied Authorization header neither helps
     # nor hurts access (OD-005 item 6)
-    status, _headers, body = post(server, rpc("initialize"),
-                                  headers={"Authorization": "Bearer wrong"})
+    status, _headers, _body = post(server, rpc("initialize"),
+                                   headers={"Authorization": "Bearer wrong"})
     assert status == 200
 
 
