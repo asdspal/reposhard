@@ -79,3 +79,22 @@ def public_symbols(tree):
                     rows.append(_def_row(sub, f"{node.name}.{sub.name}", "method"))
     rows.sort(key=lambda r: (r["start_line"], r["start_column"]))
     return rows
+
+
+def production_symbols(tree):
+    """All top-level functions, classes and their methods (blueprint 7.0a).
+
+    Unlike public_symbols this includes underscore names: deps.rl Symbols are
+    production symbols regardless of visibility.
+    """
+    rows = []
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            rows.append(_def_row(node, node.name, "function"))
+        elif isinstance(node, ast.ClassDef):
+            rows.append(_class_row(node, node.name))
+            for sub in node.body:
+                if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    rows.append(_def_row(sub, f"{node.name}.{sub.name}", "method"))
+    rows.sort(key=lambda r: (r["start_line"], r["start_column"]))
+    return rows
