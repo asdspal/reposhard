@@ -18,6 +18,7 @@ def run_stdio(lines, timeout=15):
     proc = subprocess.run(
         [sys.executable, "-m", "reposhard", "serve", "stdio"],
         input=payload, capture_output=True, text=True, timeout=timeout,
+        check=False,
         cwd=str(ROOT))
     return proc.stdout.splitlines(), proc.stderr, proc.returncode
 
@@ -38,7 +39,7 @@ def test_oversized_line_gets_request_too_large_and_closes():
 def test_oversized_line_closes_the_stream():
     big = "x" * 70000
     init = json.dumps({"jsonrpc": "2.0", "id": 2, "method": "initialize", "params": {}})
-    out, _err, rc = run_stdio([big, init])
+    out, _err, _rc = run_stdio([big, init])
     # the connection closes after the oversized reply: the valid initialize
     # on the next line is never answered
     assert len(out) == 1
