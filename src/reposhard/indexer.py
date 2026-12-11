@@ -245,7 +245,11 @@ def index(repo, out_dir, memory_limit=2 * 1024**3, timeout=300, fault=None):
 
         result = publish(out_dir, stage, commit, 1, shards, fault=fault)
     except Exception:
-        if os.path.isdir(stage):
+        from reposhard.generation import InjectedCrash
+
+        # an injected crash simulates a hard kill: the temp directory is left
+        # behind exactly where the crash happened (7.6 crash table)
+        if not isinstance(sys.exc_info()[1], InjectedCrash) and os.path.isdir(stage):
             shutil.rmtree(stage, ignore_errors=True)
         raise
     manifest = {

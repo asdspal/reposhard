@@ -35,6 +35,10 @@ def shard_sha256(path):
         return hashlib.sha256(canonical_shard_bytes(fh.read())).hexdigest()
 
 
+class InjectedCrash(RuntimeError):
+    """Test-only crash injection (M3.2): bypasses cleanup like a real crash."""
+
+
 class GenerationCollision(Exception):
     """The target name exists with different canonical bytes (7.6 step 3)."""
 
@@ -107,7 +111,7 @@ def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
         os.fsync(fh.fileno())
     fsync_tree(stage_dir)
     if fault == "mid_build":
-        raise RuntimeError("injected crash: mid_build")
+        raise InjectedCrash("injected crash: mid_build")
 
     generations = os.path.join(out_dir, "generations")
     os.makedirs(generations, exist_ok=True)
@@ -126,7 +130,7 @@ def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
         os.rename(stage_dir, target)
     os.makedirs(os.path.join(target, "readers"), exist_ok=True)
     if fault == "after_rename":
-        raise RuntimeError("injected crash: after_rename")
+        raise InjectedCrash("injected crash: after_rename")
 
     pointer_tmp = os.path.join(out_dir, "current.tmp")
     with open(pointer_tmp, "w") as fh:
@@ -134,6 +138,6 @@ def publish(out_dir, stage_dir, commit, schema_version, shards, fault=None):
         fh.flush()
         os.fsync(fh.fileno())
     if fault == "pointer_tmp":
-        raise RuntimeError("injected crash: pointer_tmp")
+        raise InjectedCrash("injected crash: pointer_tmp")
     os.replace(pointer_tmp, os.path.join(out_dir, "current"))
     return {"status": status, "generation": name, "id8": gid}
