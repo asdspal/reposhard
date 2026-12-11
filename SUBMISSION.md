@@ -26,3 +26,9 @@ page check is manual.
 | 15 | Judging rule statement (official weights 30/25/20/15/10) | submission text follows the official rules weights | ticked in the submission text |
 | 16 | Paid-key rule check | the core path uses no paid service — stated here and in the README | DONE |
 | 17 | Honest limits section in the README | limits list present since M5.3, including the src-layout resolution gap and the class-based test rule | DONE in M5.3 |
+
+## Requirement dispositions (M6/M7 exit gates)
+
+R-024 PASS — T-024 in pinned Chrome 149.0.7827.102: shard counts match the manifest (419 nodes, 688 edges), the DEFINED_IN seed query returns exactly one row (src/requests/help.py), zero network requests after the file is set, one open operation under repeated clicks — plan/evidence/M7.4.txt
+
+R-026 PASS — T-026 vector index modes: off by default stores nothing and answers vector_disabled; on returns the hand-computed nearest module ordering with relate's rescaled cosine scores — plan/evidence/M7.6.txt

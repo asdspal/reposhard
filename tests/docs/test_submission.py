@@ -50,3 +50,32 @@ def test_clone_url_consistent():
 def test_manual_checks_recorded_as_manual():
     text = read().lower()
     assert "manual" in text
+
+
+def test_t024_line_matches_recorded_disposition():
+    """M7.7 exit gate: one T-024 line carrying the R-024 disposition."""
+    text = read()
+    lines = [line for line in text.splitlines() if "T-024" in line]
+    assert len(lines) == 1, f"expected exactly one T-024 line, got {len(lines)}"
+    line = lines[0]
+    if line.startswith("R-024 PASS") or "R-024 PASS" in line:
+        assert "plan/evidence/M7.4.txt" in line
+    elif "R-024 BLOCKED" in line:
+        assert any(f"plan/evidence/{name}" in line
+                   for name in ("M0.8.txt", "M7.1.txt", "M7.2.txt", "M7.3.txt"))
+    elif "R-024 FAIL" in line:
+        assert "plan/evidence/M7.4.txt" in line
+        assert "escalat" in text.lower(), "a FAIL disposition needs an escalation line"
+        assert "R-024 PASS" not in line
+    else:
+        raise AssertionError(f"the T-024 line carries no R-024 disposition: {line}")
+
+
+def test_t026_line_cites_m76():
+    text = read()
+    lines = [line for line in text.splitlines() if "T-026" in line]
+    assert len(lines) == 1, f"expected exactly one T-026 line, got {len(lines)}"
+    line = lines[0]
+    assert line.startswith(("R-026 PASS", "R-026 FAIL")) or \
+        "R-026 PASS" in line or "R-026 FAIL" in line, line
+    assert "plan/evidence/M7.6.txt" in line
