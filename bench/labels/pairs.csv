@@ -1,0 +1,31 @@
+a,b,count,weight,link_ab,link_ba,label,note
+src/requests/utils.py,tests/utils.py,3,1.0,no,no,other,2 of 3 co-changes are repo-wide docstring/formatting sweeps; the third (4bf8866 proxy selection 2016) touches both because proxy tests use the override_environ helper - thin coupling; tests/utils.py is an env-var helper with no dependency on requests.utils
+tests/test_utils.py,tests/utils.py,3,1.0,no,no,other,"same commit set as pair 1: docstring sweep, formatting sweep 2a6f290, proxy selection 2016; test_utils.py imports requests.utils but has no link to tests/utils.py at all"
+tests/testserver/server.py,tests/utils.py,3,1.0,no,no,other,"identical commit set to pair 1 (docstrings, formatting, proxy 2016); server.py and tests/utils.py never reference each other - sweep noise"
+src/requests/compat.py,tests/compat.py,3,0.75,no,no,other,"co-changes are the two docstring sweeps, the formatting sweep and 8bce583 py2-removal (Farewell Concorde); both files are python-2 compatibility shims whose content was deleted together when py2 support ended - shared sunset, not a dependency"
+src/requests/sessions.py,tests/compat.py,3,0.75,no,no,other,"same sweep set as pair 4 plus the py2-removal; sessions.py imports requests.compat but tests/compat.py is a deprecated-alias helper, not a test of compat"
+src/requests/utils.py,tests/compat.py,3,0.75,no,no,other,same sweep/py2-removal pattern; utils.py imports requests.compat but tests/compat.py has no link to utils
+tests/__init__.py,tests/compat.py,3,0.75,no,no,other,co-changes are file creation (18b26d2 Added tests module 2016) plus two docstring/formatting sweeps; no dependency
+tests/compat.py,tests/conftest.py,3,0.75,no,no,other,"creation commit plus sweeps; conftest.py imports requests.compat (the library), not tests/compat.py - no pair dependency"
+tests/compat.py,tests/testserver/server.py,3,0.75,no,no,other,sweeps plus py2-removal; the files never reference each other
+src/requests/structures.py,tests/test_structures.py,5,0.714286,no,no,real_hidden_dependency,test_structures.py imports requests.structures (visible in source but unresolvable under the src layout); besides sweeps the feature pair c121b98/724fd44 (proxy_bypass cache lookup and its revert) touches both; the pair is a test of the module
+src/requests/utils.py,tests/test_structures.py,5,0.714286,no,no,other,sweeps plus the proxy_bypass feature+revert pair; test_structures.py does not import utils - the coupling is sweep noise
+src/requests/_internal_utils.py,tests/test_requests.py,7,0.636364,no,no,real_hidden_dependency,"test_requests.py never imports _internal_utils even in source - the header-validation logic is exercised only through the public API; three pair-specific validation commits (7f694b7 header parts, e36f345 header-name validation, bc7dd0c header regex) co-change the pair - a true hidden dependency"
+src/requests/help.py,tests/test_help.py,3,0.6,no,no,real_hidden_dependency,"test_help.py imports requests.help directly (visible in source, unresolvable under src layout); the idna-version commit 39b121d touches both; the pair is a test of the module"
+tests/test_help.py,tests/test_requests.py,3,0.6,no,no,other,"co-changes are pytest-mock removal, formatting sweep and py2.6 cleanup - all repo-wide maintenance; the two test files do not reference each other"
+src/requests/utils.py,tests/test_utils.py,40,0.571429,no,no,real_hidden_dependency,"the strongest pair of the sample (count 40): test_utils.py imports requests.utils and the 45 shared commits are dominated by pair-specific feature work (proxy bypass, netrc, CVE regression tests, super_len); static link visible in source but unresolvable under src layout"
+tests/__init__.py,tests/conftest.py,3,0.5,no,no,other,creation commit plus docstring/formatting sweeps; package markers carry no dependency
+tests/conftest.py,tests/test_requests.py,3,0.5,no,no,other,"creation commit, formatting sweep and the pytest-httpbin cleanup e253eba - test infrastructure maintenance, no pair dependency"
+tests/conftest.py,tests/test_utils.py,3,0.5,no,no,other,creation commit plus docstring/formatting sweeps; no pair dependency
+src/requests/_internal_utils.py,src/requests/adapters.py,5,0.454545,no,no,other,"all five co-changes are repo-wide sweeps (formatting, inline types, py2-removal, src-move, CI fix); adapters.py does not import _internal_utils at all - no dependency"
+src/requests/_internal_utils.py,src/requests/help.py,5,0.454545,no,no,other,same five sweep commits as pair 19; help.py does not import _internal_utils
+src/requests/certs.py,src/requests/hooks.py,5,0.454545,no,no,other,"co-changes are docstring/pep8/formatting sweeps, the src move and a CI fix; certs.py and hooks.py never reference each other"
+src/requests/certs.py,src/requests/sessions.py,5,0.454545,no,no,other,same sweep-only pattern as pair 21
+src/requests/__init__.py,tests/__init__.py,3,0.428571,no,no,other,sweeps plus 47f170b fix __init__.py (2017); the two package markers do not depend on each other
+src/requests/cookies.py,tests/test_structures.py,3,0.428571,no,no,other,"docstring/formatting sweeps plus the class-docstring sweep; test_structures.py tests structures, not cookies - no dependency"
+src/requests/exceptions.py,tests/test_structures.py,3,0.428571,no,no,other,same sweep set as pair 24; test_structures.py does not test exceptions
+src/requests/sessions.py,tests/test_structures.py,3,0.428571,no,no,other,same sweep set as pair 24; test_structures.py does not test sessions
+tests/__init__.py,tests/test_utils.py,3,0.428571,no,no,other,creation commit plus sweeps; tests package marker and the utils test carry no dependency
+tests/test_structures.py,tests/test_utils.py,3,0.428571,no,no,other,docstring sweeps plus formatting; the two test files do not reference each other
+src/requests/__init__.py,src/requests/help.py,8,0.421053,no,no,other,"mixed: the charset_normalizer dependency switch 2ed84f5 touches both (help reports version info, __init__ wires imports) but most co-changes are sweeps (typing, src-move, CI, py2.6); coupling exists at packaging level, not a hidden code dependency"
+src/requests/compat.py,src/requests/help.py,8,0.421053,no,no,other,"same commit set as pair 29 plus the py2-removal; the charset_normalizer switch is a packaging-level coupling, compat.py does not import help.py"
