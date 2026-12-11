@@ -1,0 +1,343 @@
+{
+ "arm": "grep",
+ "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+ "submitted": {
+  "paths": [
+   "astropy/coordinates/sky_coordinate.py"
+  ],
+  "rationale": "The issue is that when a property in a SkyCoord subclass raises an AttributeError, Python's attribute lookup mechanism catches it and calls __getattr__ with the name of the property. The __getattr__ method then raises a new AttributeError with the wrong attribute name (the property name instead of the attribute that the property tried to access). The fix is to check if the attribute is a descriptor (like a property) in the class hierarchy before raising the AttributeError. If it is, we should call the descriptor's __get__ method to get the original error from the property getter."
+ },
+ "stop_reason": "submitted",
+ "steps": 17,
+ "wall_seconds": 44.07,
+ "usage": {
+  "inputTokens": 94864,
+  "outputTokens": 6247
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "I'll start by exploring the repository structure and understanding the issue with the `SkyCoord` subclass attribute access.",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "class SkyCoord",
+      "subdir": "astropy/coordinates"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 339
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the `__getattr__` method in the `SkyCoord` class:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 590,
+      "end_line": 610
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1234
+  },
+  {
+   "role": "assistant",
+   "text": "Let me search for the `__getattr__` method more specifically:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def __getattr__",
+      "subdir": "astropy/coordinates"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 245
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the `__getattr__` method in `sky_coordinate.py`:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 869,
+      "end_line": 920
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 2838
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue. The problem is in the `__getattr__` method at line 869-900. When a property like `prop` is defined in a subclass and it tries to access a non-existent attribute like `random_attr`, the `__getattr__` method is called for `random_attr`, but the error message reports the original attribute (`prop`) instead of the actual missing attribute (`random_attr`).\n\nLet me look at how Python's attribute access works. When you access `c.prop`, Python first looks for `prop` in the instance and class hierarchy. It finds it as a property in the subclass. When the property getter tries to access `self.random_attr`, Python looks for `random_attr` and doesn't find it, so it calls `__getattr__` with `attr='random_attr'`. However, the error message is being raised with the wrong attribute name.\n\nLet me check if there's a test case for this:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "class.*SkyCoord.*Subclass|custom_coord",
+      "subdir": "astropy/coordinates/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 27
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the existing subclass tests:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/coordinates/tests/test_sky_coord.py",
+      "start_line": 570,
+      "end_line": 590
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 937
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me understand the issue better. The problem is that when `__getattr__` is called, it doesn't know which attribute was originally being accessed. The `attr` parameter passed to `__getattr__` is the actual missing attribute (`random_attr`), not the property that tried to access it (`prop`).\n\nLooking at the code again, the `__getattr__` method is correctly receiving `attr='random_attr'` when the property tries to access it. The error message should be correct. Let me re-read the issue more carefully.\n\nActually, looking at the traceback in the issue:\n```\nFile \"/Users/dstansby/miniconda3/lib/python3.7/site-packages/astropy/coordinates/sky_coordinate.py\", line 600, in __getattr__\n    .format(self.__class__.__name__, attr))\nAttributeError: 'custom_coord' object has no attribute 'prop'\n```\n\nThe error message says `'prop'` doesn't exist, but it should say `'random_attr'` doesn't exist. This suggests that the `attr` parameter being passed to `__getattr__` is `'prop'` instead of `'random_attr'`.\n\nLet me check if there's something in the property descriptor that might be causing this. Let me look at the full `__getattr__` implementation again and trace through what happens:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 900,
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 869
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1809
+  },
+  {
+   "role": "assistant",
+   "text": "Wait, I think I need to understand the issue better. Let me trace through what happens:\n\n1. User accesses `c.prop`\n2. Python finds `prop` as a property in the class hierarchy\n3. Python calls the property getter\n4. The property getter tries to access `self.random_attr`\n5. Python looks for `random_attr` and doesn't find it\n6. Python calls `__getattr__` with `attr='random_attr'`\n\nAt this point, `__getattr__` should raise an error saying `'random_attr'` doesn't exist. But according to the issue, it's saying `'prop'` doesn't exist.\n\nLet me check if there's something special about how properties interact with `__getattr__`. Actually, I think I see the issue now. Let me check if `_is_name` might be checking for `prop`:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def _is_name",
+      "subdir": "astropy/coordinates"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 100
+  },
+  {
+   "role": "assistant",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 868,
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 861
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 417
+  },
+  {
+   "role": "assistant",
+   "text": "Let me think about this differently. Let me check if there's a `__getattribute__` method that might be interfering:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def __getattribute__",
+      "subdir": "astropy/coordinates"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 27
+  },
+  {
+   "role": "assistant",
+   "text": "Let me create a test to understand the issue better. Let me look at what happens when we access a property that doesn't exist:\n\nActually, wait. I think I misunderstood the issue. Let me re-read it carefully. The user says:\n\n> when I have a custom property (`prop` below) that tries to access a non-existent attribute (`random_attr`) below, the error message is misleading because it says `prop` doesn't exist, where it should say `random_attr` doesn't exist.\n\nAnd the traceback shows:\n```\nAttributeError: 'custom_coord' object has no attribute 'prop'\n```\n\nSo the error is saying `prop` doesn't exist, but `prop` DOES exist (it's a property). The issue is that when the property tries to access `random_attr` and fails, the error message is incorrectly reporting `prop` as the missing attribute.\n\nThis suggests that there's something in the `__getattr__` method that's catching the exception from the property getter and re-raising it with the wrong attribute name. Let me check if there's exception handling:\n\nLooking at the code again, I don't see any exception handling in `__getattr__`. But wait, maybe the issue is that when the property getter raises an `AttributeError`, Python's attribute lookup mechanism might be catching it and treating it as if the property itself doesn't exist?\n\nActually, I think I found the issue! In Python, when a property getter raises an `AttributeError`, the attribute lookup mechanism treats it as if the attribute doesn't exist and calls `__getattr__`. But the `attr` parameter passed to `__getattr__` is the name of the property (`prop`), not the name of the attribute that the property tried to access (`random_attr`).\n\nThis is a known behavior in Python. When a descriptor (like a property) raises `AttributeError`, Python's attribute lookup mechanism catches it and calls `__getattr__` with the name of the descriptor, not the name of the attribute that the descriptor tried to access.\n\nSo the fix would be to catch the `AttributeError` in the property getter and re-raise it with the correct attribute name. But that's not possible in the user's code without modifying the property.\n\nActually, I think the real issue is that `SkyCoord.__getattr__` should not be raising an `AttributeError` for attributes that are properties in subclasses. Let me check if there's a way to detect if an attribute is a property:\n\nActually, I think I need to understand the issue better. Let me check if there's a way to distinguish between an attribute that doesn't exist and an attribute that is a property that raised an `AttributeError`.\n\nLooking at the Python documentation, when a descriptor (like a property) raises `AttributeError`, Python's attribute lookup mechanism catches it and calls `__getattr__`. This is the expected behavior.\n\nHowever, the issue is that `SkyCoord.__getattr__` is raising an `AttributeError` with the wrong attribute name. The fix would be to check if the attribute is a property or other descriptor in the class hierarchy, and if so, let the original `AttributeError` from the property propagate instead of raising a new one.\n\nLet me check if there's a way to detect if an attribute is a property:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 1,
+      "end_line": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1767
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me think about the solution. The issue is that when a property in a subclass raises an `AttributeError`, Python's attribute lookup mechanism catches it and calls `__getattr__` with the name of the property. The `__getattr__` method then raises a new `AttributeError` with the wrong attribute name.\n\nThe fix is to check if the attribute is a descriptor (like a property) in the class hierarchy, and if so, re-raise the original `AttributeError` instead of raising a new one.\n\nHowever, there's a problem: by the time `__getattr__` is called, we don't have access to the original `AttributeError` from the property. We need to check if the attribute is a descriptor and if so, try to access it again to get the original error.\n\nActually, I think the best solution is to check if the attribute exists as a descriptor in the class hierarchy, and if so, raise an `AttributeError` that indicates that the attribute exists but raised an error when accessed.\n\nBut wait, let me re-read the issue again. The user says the error message should say `'random_attr'` doesn't exist, not `'prop'` doesn't exist. So the fix is to make sure that when a property raises an `AttributeError`, the error message should indicate which attribute the property tried to access, not the name of the property itself.\n\nActually, I think I've been overthinking this. Let me check if there's a way to detect if an attribute is a descriptor in the class hierarchy:\n\nThe solution is to check if the attribute is a descriptor (like a property) in the class hierarchy before raising the `AttributeError`. If it is, we should let the original error propagate by re-raising it or by trying to access the attribute again.\n\nLet me look at the `__getattr__` method again and think about how to fix it:\n\n```python\ndef __getattr__(self, attr):\n    # ... existing code ...\n    \n    # Fail\n    raise AttributeError(\n        f\"'{self.__class__.__name__}' object has no attribute '{attr}'\"\n    )\n```\n\nThe fix is to check if the attribute is a descriptor in the class hierarchy before raising the error. If it is, we should try to access it again to get the original error:\n\n```python\ndef __getattr__(self, attr):\n    # ... existing code ...\n    \n    # Check if the attribute is a descriptor in the class hierarchy\n    for cls in type(self).__mro__:\n        if attr in cls.__dict__:\n            # The attribute exists in the class hierarchy, so try to access it\n            # to get the original error\n            return getattr(self, attr)\n    \n    # Fail\n    raise AttributeError(\n        f\"'{self.__class__.__name__}' object has no attribute '{attr}'\"\n    )\n```\n\nWait, that would cause infinite recursion. Let me think about this differently.\n\nActually, I think the issue is that when `__getattr__` is called with `attr='prop'`, it means that the property getter raised an `AttributeError`. In this case, we should check if `prop` is a property in the class hierarchy, and if so, we should re-raise the original error by trying to access the property again.\n\nBut wait, that would still cause infinite recursion because `__getattr__` would be called again.\n\nLet me think about this more carefully. The issue is that when a property raises an `AttributeError`, Python's attribute lookup mechanism catches it and calls `__getattr__` with the name of the property. At this point, we need to distinguish between:\n\n1. An attribute that doesn't exist (in which case we should raise an `AttributeError`)\n2. A property that raised an `AttributeError` (in which case we should let the original error propagate)\n\nThe way to distinguish between these two cases is to check if the attribute is a descriptor in the class hierarchy. If it is, we should assume that the original error came from the descriptor and we should not raise a new error.\n\nActually, I think I found the solution. We need to check if the attribute is a descriptor in the class hierarchy, and if so, we should not raise an `AttributeError`. Instead, we should let the original error propagate by not catching it in the first place.\n\nBut the problem is that by the time `__getattr__` is called, the original error has already been caught and we're in `__getattr__`. So we need to re-raise the original error.\n\nActually, I think the solution is simpler. We need to check if the attribute is a descriptor in the class hierarchy, and if so, we should try to access it again using `object.__getattribute__` to bypass the descriptor protocol and get the descriptor object itself. Then we can call the descriptor's `__get__` method to get the original error.\n\nBut that's getting too complicated. Let me look at how other libraries handle this.\n\nActually, I think the simplest solution is to check if the attribute is a descriptor in the class hierarchy, and if so, we should raise an `AttributeError` that indicates that the attribute exists but raised an error when accessed. But the issue says the error message should say `'random_attr'` doesn't exist, not `'prop'` doesn't exist.\n\nWait, I think I've been misunderstanding the issue. Let me re-read it one more time.\n\nThe user says:\n> when I have a custom property (`prop` below) that tries to access a non-existent attribute (`random_attr`) below, the error message is misleading because it says `prop` doesn't exist, where it should say `random_attr` doesn't exist.\n\nSo the error message should say `'random_attr'` doesn't exist, not `'prop'` doesn't exist. This means that the error should come from the property getter, not from `__getattr__`.\n\nThe issue is that `__getattr__` is catching the `AttributeError` from the property getter and re-raising it with the wrong attribute name.\n\nActually, I think I finally understand the issue. When the property getter tries to access `self.random_attr`, Python calls `__getattr__` with `attr='random_attr'`. But `__getattr__` raises an `AttributeError` with the message `'custom_coord' object has no attribute 'random_attr'`. This error is then caught by Python's attribute lookup mechanism, which treats it as if the property itself doesn't exist and calls `__getattr__` again with `attr='prop'`.\n\nWait, that doesn't make sense. Let me trace through the code more carefully.\n\nActually, I think I need to test this to understand what's happening. Let me look at the test file to see if there are any tests for this:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def test.*subclass|def test.*property",
+      "subdir": "astropy/coordinates/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 646
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the frame subclass test:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 120,
+      "path": "astropy/coordinates/tests/test_frames.py",
+      "start_line": 94
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1330
+  },
+  {
+   "role": "assistant",
+   "text": "This test is for frame subclasses, not SkyCoord subclasses. Let me search for tests related to SkyCoord subclasses with properties:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "@property",
+      "subdir": "astropy/coordinates/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 171
+  },
+  {
+   "role": "assistant",
+   "text": "Let me check if there's a test for this issue:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "random_attr|misleading",
+      "subdir": "astropy/coordinates/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 27
+  },
+  {
+   "role": "assistant",
+   "text": "OK, so there's no test for this issue yet. Let me think about the solution again.\n\nActually, I think I finally understand the issue. When a property in a subclass raises an `AttributeError`, Python's attribute lookup mechanism catches it and calls `__getattr__` with the name of the property. But `SkyCoord.__getattr__` doesn't know that the attribute is a property, so it raises a new `AttributeError` with the wrong attribute name.\n\nThe solution is to check if the attribute is a descriptor in the class hierarchy, and if so, we should not raise an `AttributeError`. Instead, we should let the original error propagate by re-raising it.\n\nBut the problem is that by the time `__getattr__` is called, we don't have access to the original error. So we need to check if the attribute is a descriptor and if so, we should try to access it again to get the original error.\n\nActually, I think the simplest solution is to check if the attribute is a descriptor in the class hierarchy, and if so, we should raise an `AttributeError` that indicates that the attribute exists but raised an error when accessed.\n\nBut wait, the issue says the error message should say `'random_attr'` doesn't exist, not `'prop'` doesn't exist. So the error should come from the property getter, not from `__getattr__`.\n\nLet me think about this differently. The issue is that when the property getter tries to access `self.random_attr`, Python calls `__getattr__` with `attr='random_attr'`. But `__getattr__` raises an `AttributeError` with the message `'custom_coord' object has no attribute 'random_attr'`. This error is then caught by Python's attribute lookup mechanism, which treats it as if the property itself doesn't exist and calls `__getattr__` again with `attr='prop'`.\n\nActually, I don't think that's what's happening. Let me re-read the traceback:\n\n```\nTraceback (most recent call last):\n  File \"test.py\", line 11, in <module>\n    c.prop\n  File \"/Users/dstansby/miniconda3/lib/python3.7/site-packages/astropy/coordinates/sky_coordinate.py\", line 600, in __getattr__\n    .format(self.__class__.__name__, attr))\nAttributeError: 'custom_coord' object has no attribute 'prop'\n```\n\nThe traceback shows that `__getattr__` is being called with `attr='prop'`. This means that the property getter raised an `AttributeError`, and Python's attribute lookup mechanism caught it and called `__getattr__` with the name of the property.\n\nSo the issue is that `__getattr__` is raising an `AttributeError` with the message `'custom_coord' object has no attribute 'prop'`, but it should raise an `AttributeError` with the message `'custom_coord' object has no attribute 'random_attr'`.\n\nBut how can `__getattr__` know that the property tried to access `random_attr`? It can't, because by the time `__getattr__` is called, the original error has already been caught.\n\nActually, I think I finally understand the issue. The problem is that `__getattr__` is being called with `attr='prop'`, which means that the property getter raised an `AttributeError`. But `__getattr__` doesn't know that `prop` is a property, so it raises a new `AttributeError` with the message `'custom_coord' object has no attribute 'prop'`.\n\nThe solution is to check if the attribute is a descriptor in the class hierarchy, and if so, we should not raise an `AttributeError`. Instead, we should re-raise the original error by trying to access the attribute again using `object.__getattribute__`.\n\nActually, I think the solution is to check if the attribute is a descriptor in the class hierarchy, and if so, we should try to access it again using `object.__getattribute__` to get the descriptor object, and then call the descriptor's `__get__` method to get the original error.\n\nLet me look at how to implement this:\n\n```python\ndef __getattr__(self, attr):\n    # ... existing code ...\n    \n    # Check if the attribute is a descriptor in the class hierarchy\n    for cls in type(self).__mro__:\n        if attr in cls.__dict__:\n            # The attribute exists in the class hierarchy, so try to access it\n            # to get the original error\n            descriptor = cls.__dict__[attr]\n            if hasattr(descriptor, '__get__'):\n                # It's a descriptor, so call its __get__ method to get the original error\n                return descriptor.__get__(self, type(self))\n            else:\n                # It's not a descriptor, so just return it\n                return descriptor\n    \n    # Fail\n    raise AttributeError(\n        f\"'{self.__class__.__name__}' object has no attribute '{attr}'\"\n    )\n```\n\nThis should work because when we call `descriptor.__get__(self, type(self))`, it will raise the original `AttributeError` from the property getter.\n\nLet me verify this by looking at the code again:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 900,
+      "path": "astropy/coordinates/sky_coordinate.py",
+      "start_line": 869
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1809
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me implement the fix. I need to add a check before raising the `AttributeError` to see if the attribute is a descriptor in the class hierarchy:\n\nThe fix should be to add the following code before the `raise AttributeError` statement:\n\n```python\n# Check if the attribute is a descriptor in the class hierarchy\nfor cls in type(self).__mro__:\n    if attr in cls.__dict__:\n        # The attribute exists in the class hierarchy, so try to access it\n        # to get the original error\n        descriptor = cls.__dict__[attr]\n        if hasattr(descriptor, '__get__'):\n            # It's a descriptor, so call its __get__ method to get the original error\n            return descriptor.__get__(self, type(self))\n        else:\n            # It's not a descriptor, so just return it\n            return descriptor\n```\n\nThis should be added before the `raise AttributeError` statement at line 898.\n\nLet me now submit the fix:",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/coordinates/sky_coordinate.py"
+      ],
+      "rationale": "The issue is that when a property in a SkyCoord subclass raises an AttributeError, Python's attribute lookup mechanism catches it and calls __getattr__ with the name of the property. The __getattr__ method then raises a new AttributeError with the wrong attribute name (the property name instead of the attribute that the property tried to access). The fix is to check if the attribute is a descriptor (like a property) in the class hierarchy before raising the AttributeError. If it is, we should call the descriptor's __get__ method to get the original error from the property getter."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14096",
+ "base_commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+ "gold": [
+  "astropy/coordinates/sky_coordinate.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

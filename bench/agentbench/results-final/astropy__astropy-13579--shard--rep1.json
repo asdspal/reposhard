@@ -1,0 +1,261 @@
+{
+ "arm": "shard",
+ "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+ "submitted": {
+  "paths": [
+   "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+  ],
+  "rationale": "The bug is in the `world_to_pixel_values` method of `SlicedLowLevelWCS`. When a world dimension is dropped (not in `_world_keep`), the method was using a hardcoded value of `1.0` instead of the actual world coordinate value that corresponds to the sliced pixel dimension. This causes incorrect pixel coordinates to be returned when calling `world_to_pixel` on a sliced WCS with coupled dimensions (like a PC matrix that couples spectral and spatial dimensions).\n\nThe fix is to use the values from the `dropped_world_dimensions` property, which correctly computes the world coordinate values for the dropped dimensions based on the slice position. This ensures that the correct world coordinates are passed to the underlying WCS's `world_to_pixel_values` method, resulting in correct pixel coordinates being returned."
+ },
+ "stop_reason": "submitted",
+ "steps": 13,
+ "wall_seconds": 34.51,
+ "usage": {
+  "inputTokens": 134362,
+  "outputTokens": 2532
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "I'll start by exploring the repository structure to understand the issue with `SlicedLowLevelWCS.world_to_pixel`.",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "SlicedLowLevelWCS"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 439
+  },
+  {
+   "role": "assistant",
+   "text": "Let me read the SlicedLowLevelWCS file to understand the implementation:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 8393
+  },
+  {
+   "role": "assistant",
+   "text": "Let me continue reading the file:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 200
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 5054
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the issue more carefully. The problem is in the `world_to_pixel_values` method. When a world dimension is dropped (not in `_world_keep`), it's being replaced with a fixed value of `1.0` on line 254. However, this doesn't account for the fact that the dropped world dimension might have a specific value that should be used based on the slice.\n\nLet me check what the `dropped_world_dimensions` property does:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156,
+      "end_line": 195
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1892
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue. The `dropped_world_dimensions` property correctly computes the world coordinate values for dropped dimensions by calling `_pixel_to_world_values_all` with the slice's pixel values. However, in `world_to_pixel_values`, when a world dimension is dropped, it's being replaced with a hardcoded value of `1.0` instead of using the actual value from the dropped world dimension.\n\nLet me create a test to verify this understanding:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "world_to_pixel_values test",
+      "k": 5
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 1569
+  },
+  {
+   "role": "assistant",
+   "text": "Let me search for tests related to SlicedLowLevelWCS:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "SlicedLowLevelWCS test"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 3135
+  },
+  {
+   "role": "assistant",
+   "text": "Let me search for test files related to wcsapi:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "wcsapi sliced test"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 2975
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look for test files in the wcsapi directory:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "test_sliced_wcs"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 2757
+  },
+  {
+   "role": "assistant",
+   "text": "Let me search for the test file directly:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "astropy/wcs/wcsapi/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 2568
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the actual issue. The problem is in the `world_to_pixel_values` method. When a world dimension is dropped (not in `_world_keep`), it's being replaced with a fixed value of `1.0`. However, it should use the actual world coordinate value that corresponds to the sliced pixel dimension.\n\nLooking at the code:\n- Line 254: `world_arrays_new.append(1.)` - This is the bug! It should use the actual value from the dropped world dimensions.\n\nThe fix should use the values from `dropped_world_dimensions` property. Let me check if that property is available:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 245,
+      "end_line": 270
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1411
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue completely. The problem is on line 254 where it uses a hardcoded value of `1.0` for dropped world dimensions. Instead, it should use the actual world coordinate value that corresponds to the sliced pixel dimension.\n\nThe fix is to use the values from `dropped_world_dimensions['value']` which contains the world coordinate values for the dropped dimensions. Let me verify this by looking at how `dropped_world_dimensions` is computed:\n\nLooking at lines 161-175, the `dropped_world_dimensions` property computes the world coordinate values by calling `_pixel_to_world_values_all(*[0]*len(self._pixel_keep))`. This gives us the world coordinates at the slice position.\n\nThe fix should be:\n1. Get the dropped world dimension values from `dropped_world_dimensions`\n2. Use those values instead of `1.0` in the `world_to_pixel_values` method\n\nLet me implement the fix:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 245,
+      "end_line": 270
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1411
+  },
+  {
+   "role": "assistant",
+   "text": "Now I need to understand the structure better. Let me check what the dropped_world_dimensions contains:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 186,
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1679
+  },
+  {
+   "role": "assistant",
+   "text": "Perfect! Now I understand. The `dropped_world_dimensions` property has a `\"value\"` key that contains the world coordinate values for the dropped dimensions. The fix should be to use these values instead of `1.0`.\n\nLet me now write the fix. The key insight is:\n1. We need to get the dropped world dimension values\n2. Use them in the `world_to_pixel_values` method instead of `1.0`\n\nHere's the fix:\n\n```python\ndef world_to_pixel_values(self, *world_arrays):\n    world_arrays = tuple(map(np.asanyarray, world_arrays))\n    world_arrays_new = []\n    iworld_curr = -1\n    dropped_values = self.dropped_world_dimensions.get('value', [])\n    idropped = 0\n    for iworld in range(self._wcs.world_n_dim):\n        if iworld in self._world_keep:\n            iworld_curr += 1\n            world_arrays_new.append(world_arrays[iworld_curr])\n        else:\n            if idropped < len(dropped_values):\n                world_arrays_new.append(dropped_values[idropped])\n                idropped += 1\n            else:\n                world_arrays_new.append(1.)\n\n    world_arrays_new = np.broadcast_arrays(*world_arrays_new)\n    pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))\n\n    for ipixel in range(self._wcs.pixel_n_dim):\n        if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:\n            pixel_arrays[ipixel] -= self._slices_pixel[ipixel].start\n\n    # Detect the case of a length 0 array\n    if isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape:\n        return pixel_arrays\n    pixel = tuple(pixel_arrays[ip] for ip in self._pixel_keep)\n    if self.pixel_n_dim == 1 and self._wcs.pixel_n_dim > 1:\n        pixel = pixel[0]\n    return pixel\n```\n\nNow let me submit this fix:",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+      ],
+      "rationale": "The bug is in the `world_to_pixel_values` method of `SlicedLowLevelWCS`. When a world dimension is dropped (not in `_world_keep`), the method was using a hardcoded value of `1.0` instead of the actual world coordinate value that corresponds to the sliced pixel dimension. This causes incorrect pixel coordinates to be returned when calling `world_to_pixel` on a sliced WCS with coupled dimensions (like a PC matrix that couples spectral and spatial dimensions).\n\nThe fix is to use the values from the `dropped_world_dimensions` property, which correctly computes the world coordinate values for the dropped dimensions based on the slice position. This ensures that the correct world coordinates are passed to the underlying WCS's `world_to_pixel_values` method, resulting in correct pixel coordinates being returned."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-13579",
+ "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+ "gold": [
+  "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

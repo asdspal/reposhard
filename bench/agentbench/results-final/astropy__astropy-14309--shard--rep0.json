@@ -1,0 +1,154 @@
+{
+ "arm": "shard",
+ "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+ "submitted": {
+  "paths": [
+   "astropy/io/fits/connect.py"
+  ],
+  "rationale": "The `is_fits` function in `astropy/io/fits/connect.py` at line 72 attempts to access `args[0]` without checking if `args` is empty. When `identify_format` is called with an empty args tuple (as happens when calling `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this causes an IndexError. The fix is to check if `args` is not empty before accessing `args[0]`, returning `False` if args is empty."
+ },
+ "stop_reason": "submitted",
+ "steps": 7,
+ "wall_seconds": 12.67,
+ "usage": {
+  "inputTokens": 26987,
+  "outputTokens": 1256
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "I'll start by understanding the issue. The error occurs in `astropy/io/fits/connect.py` in the `is_fits` function when it tries to access `args[0]` but the tuple is empty.\n\nLet me first explore the relevant files:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 60,
+      "end_line": 80
+     }
+    },
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/registry/base.py",
+      "start_line": 300,
+      "end_line": 330
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 990
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1512
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the full `is_fits` function to understand the context better:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 73,
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 917
+  },
+  {
+   "role": "assistant",
+   "text": "Let me see the function signature:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 73,
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 40
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1240
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue. The problem is on line 72. When:\n1. `fileobj` is `None`\n2. `filepath` is not `None` but doesn't end with FITS extensions (like \"bububu.ecsv\")\n3. `args` is an empty tuple\n\nThe function tries to access `args[0]` which doesn't exist, causing an `IndexError`.\n\nThe fix should be to check if `args` is not empty before trying to access `args[0]`, and return `False` if it's empty. Let me check the commit mentioned in the issue to understand what changed:",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "is_fits identify_format",
+      "k": 5
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 1635
+  },
+  {
+   "role": "assistant",
+   "text": "The issue is clear. The `is_fits` function needs to handle the case where `args` is empty. When a filepath doesn't have a FITS extension and there's no fileobj, and no args are provided, it should return `False` instead of trying to access `args[0]`.\n\nLet me verify the fix by checking what the proper behavior should be:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 48,
+      "end_line": 73
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 995
+  },
+  {
+   "role": "assistant",
+   "text": "The fix is straightforward. Line 72 should check if `args` is not empty before accessing `args[0]`. If `args` is empty, it should return `False`. Here's the fix:\n\nThe line:\n```python\nreturn isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nShould be:\n```python\nreturn len(args) > 0 and isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nOr more idiomatically:\n```python\nreturn bool(args) and isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nLet me submit the fix:",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/io/fits/connect.py"
+      ],
+      "rationale": "The `is_fits` function in `astropy/io/fits/connect.py` at line 72 attempts to access `args[0]` without checking if `args` is empty. When `identify_format` is called with an empty args tuple (as happens when calling `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this causes an IndexError. The fix is to check if `args` is not empty before accessing `args[0]`, returning `False` if args is empty."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14309",
+ "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+ "gold": [
+  "astropy/io/fits/connect.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

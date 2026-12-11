@@ -1,0 +1,156 @@
+{
+ "arm": "both",
+ "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+ "submitted": {
+  "paths": [
+   "astropy/io/fits/connect.py"
+  ],
+  "rationale": "The `is_fits` function in `astropy/io/fits/connect.py` at line 72 attempts to access `args[0]` without checking if `args` is empty. When `identify_format` is called with an empty `args` list and a filepath that doesn't have a FITS extension, this causes an IndexError. The fix is to check if `args` is not empty before attempting to access `args[0]`, and return `False` if `args` is empty."
+ },
+ "stop_reason": "submitted",
+ "steps": 7,
+ "wall_seconds": 13.79,
+ "usage": {
+  "inputTokens": 41880,
+  "outputTokens": 1563
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "I'll start by understanding the issue. The error occurs in `astropy/io/fits/connect.py` in the `is_fits` function when it tries to access `args[0]` but `args` is empty. Let me explore the relevant files.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 8402
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me see the problematic line 72 more clearly and understand the context:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 48,
+      "end_line": 73
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 995
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me check the commit mentioned in the issue to understand what changed:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "is_fits",
+      "subdir": "astropy/io/fits"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 253
+  },
+  {
+   "role": "assistant",
+   "text": "Let me check the registry base to understand how `is_fits` is being called:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/registry/base.py",
+      "start_line": 300,
+      "end_line": 330
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1512
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue. When `identify_format` is called with `args=[]` (empty list), and the filepath doesn't have a FITS extension, the function tries to access `args[0]` which doesn't exist. The fix should check if `args` is not empty before trying to access `args[0]`.\n\nLet me verify the issue by looking at the error trace again and understanding what the function should do:\n\nThe problem is in line 72 of `astropy/io/fits/connect.py`:\n```python\nreturn isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nThis line is reached when:\n1. `fileobj is None` (line 62 check fails)\n2. `filepath is not None` but doesn't end with FITS extensions (line 67-71 check fails)\n\nIn this case, the function should check if `args` is not empty before accessing `args[0]`. If `args` is empty, it should return `False`.\n\nLet me check if there are any tests for this function:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "is_fits",
+      "subdir": "astropy/io/fits/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 27
+  },
+  {
+   "role": "assistant",
+   "text": "Let me check the registry tests:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "identify_format",
+      "subdir": "astropy/io/registry/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 1387
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me understand the issue better. The problem is that when `filepath` is a string without a FITS extension and `fileobj` is None, the function should return `False` instead of trying to access `args[0]`. Let me check the fix:\n\nThe fix should be to check if `args` is not empty before accessing `args[0]`:\n\n```python\ndef is_fits(origin, filepath, fileobj, *args, **kwargs):\n    if fileobj is not None:\n        pos = fileobj.tell()\n        sig = fileobj.read(30)\n        fileobj.seek(pos)\n        return sig == FITS_SIGNATURE\n    elif filepath is not None:\n        if filepath.lower().endswith(\n            (\".fits\", \".fits.gz\", \".fit\", \".fit.gz\", \".fts\", \".fts.gz\")\n        ):\n            return True\n    return len(args) > 0 and isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n```\n\nOr more simply:\n\n```python\ndef is_fits(origin, filepath, fileobj, *args, **kwargs):\n    if fileobj is not None:\n        pos = fileobj.tell()\n        sig = fileobj.read(30)\n        fileobj.seek(pos)\n        return sig == FITS_SIGNATURE\n    elif filepath is not None:\n        if filepath.lower().endswith(\n            (\".fits\", \".fits.gz\", \".fit\", \".fit.gz\", \".fts\", \".fts.gz\")\n        ):\n            return True\n    if args:\n        return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))\n    return False\n```\n\nLet me verify this is the right fix by checking the issue description again. The issue states that when `filepath` is a string without a FITS extension, the function was returning None before, but now it executes `isinstance(args[0], ...)` which causes the IndexError.\n\nThe fix is to check if `args` is not empty before accessing `args[0]`. Let me make the change:",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/io/fits/connect.py"
+      ],
+      "rationale": "The `is_fits` function in `astropy/io/fits/connect.py` at line 72 attempts to access `args[0]` without checking if `args` is empty. When `identify_format` is called with an empty `args` list and a filepath that doesn't have a FITS extension, this causes an IndexError. The fix is to check if `args` is not empty before attempting to access `args[0]`, and return `False` if `args` is empty."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14309",
+ "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+ "gold": [
+  "astropy/io/fits/connect.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

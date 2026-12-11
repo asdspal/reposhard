@@ -1,0 +1,395 @@
+{
+ "arm": "grep",
+ "model": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+ "submitted": null,
+ "stop_reason": "max_steps",
+ "steps": 20,
+ "wall_seconds": 42.39,
+ "usage": {
+  "inputTokens": 307617,
+  "outputTokens": 3508
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "I'll start by exploring the repository structure to understand the codebase and locate the relevant files for this bug.",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "SlicedLowLevelWCS",
+      "subdir": "astropy/wcs"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 5022
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the main SlicedLowLevelWCS implementation:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 8393
+  },
+  {
+   "role": "assistant",
+   "text": "Let me continue reading the file:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 200
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 5054
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me create a test file to reproduce the issue:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py",
+      "start_line": 1,
+      "end_line": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1612
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the world_to_pixel_values method more carefully. The issue seems to be in how dropped world dimensions are handled:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 245,
+      "end_line": 270
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1411
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me understand the issue better by looking at the dropped_world_dimensions property:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 195,
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1892
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me check what the HighLevelWCSWrapper does with dropped_world_dimensions:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "dropped_world_dimensions",
+      "subdir": "astropy/wcs"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 1481
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the HighLevelWCSWrapper to understand how it uses dropped_world_dimensions:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "world_to_pixel",
+      "subdir": "astropy/wcs/wcsapi"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 5855
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the HighLevelWCSWrapper to see how it handles world_to_pixel:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/high_level_api.py",
+      "start_line": 300,
+      "end_line": 350
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1149
+  },
+  {
+   "role": "assistant",
+   "text": "Let me look at the high_level_objects_to_values function:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def high_level_objects_to_values",
+      "subdir": "astropy/wcs"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 132
+  },
+  {
+   "role": "assistant",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 200,
+      "path": "astropy/wcs/wcsapi/high_level_api.py",
+      "start_line": 120
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 3715
+  },
+  {
+   "role": "assistant",
+   "text": "Let me continue reading:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 260,
+      "path": "astropy/wcs/wcsapi/high_level_api.py",
+      "start_line": 200
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 2715
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me create a test script to reproduce the issue:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/tests/test_sliced_wcs.py",
+      "start_line": 1,
+      "end_line": 100
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 3564
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me trace through the issue. Looking at the `world_to_pixel_values` method in `SlicedLowLevelWCS`, I see the problem. When a world dimension is dropped (not in `self._world_keep`), the code fills in a placeholder value of `1.0` on line 254. However, this is problematic because:\n\n1. The placeholder value should be based on the actual dropped world coordinate value, not a hardcoded `1.0`\n2. The dropped world dimensions should be obtained from the `dropped_world_dimensions` property\n\nLet me check the `dropped_world_dimensions` property more carefully:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156,
+      "end_line": 186
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1679
+  },
+  {
+   "role": "assistant",
+   "text": "Perfect! I can see that the `dropped_world_dimensions` property stores the actual values of the dropped world dimensions in `dropped_info[\"value\"]`. The issue is that in the `world_to_pixel_values` method, instead of using the actual dropped world dimension values, it's using a hardcoded `1.0`.\n\nLet me verify this is the issue by looking at the world_to_pixel_values method again:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 270,
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 245
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1411
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the issue. The problem is on line 254 where it uses `1.` as a placeholder for dropped world dimensions. Instead, it should use the actual values from the `dropped_world_dimensions` property.\n\nLet me write a test to confirm this is the issue:",
+   "tool_calls": [
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "def test_world_to_pixel",
+      "subdir": "astropy/wcs/wcsapi/wrappers/tests"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 123
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at how the dropped_world_dimensions values are stored:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "end_line": 186,
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1679
+  },
+  {
+   "role": "assistant",
+   "text": "The issue is clear now. The `dropped_world_dimensions` property computes the actual world coordinate values for the dropped dimensions (line 175), but the `world_to_pixel_values` method doesn't use these values. Instead, it uses a hardcoded `1.0` placeholder.\n\nThe fix is to modify the `world_to_pixel_values` method to use the actual dropped world dimension values from `dropped_world_dimensions`. Let me check if there's a mapping between world dimensions and their dropped values:\n\nLooking at the code:\n1. Line 161 in `dropped_world_dimensions`: `world_coords = self._pixel_to_world_values_all(*[0]*len(self._pixel_keep))` - this gets all world coordinates at pixel (0, 0, ...)\n2. Line 164-167: It iterates through all world dimensions and skips those in `self._world_keep`\n3. Line 175: For each dropped world dimension `i`, it stores `world_coords[i]` in `dropped_info[\"value\"]`\n\nSo the dropped values are stored in order of the dropped world dimensions. I need to create a mapping from world dimension index to the dropped value.\n\nLet me now write the fix:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 245,
+      "end_line": 270
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1411
+  },
+  {
+   "role": "assistant",
+   "text": "Now I need to understand how to get the dropped world dimension values. Let me create a helper method or modify the world_to_pixel_values method to use the dropped_world_dimensions property:\n\nThe fix should be:\n1. Get the dropped world dimension values from `dropped_world_dimensions[\"value\"]`\n2. Create a mapping from world dimension index to dropped value\n3. Use this mapping in the loop instead of the hardcoded `1.0`\n\nLet me implement this fix:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 1,
+      "end_line": 50
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1877
+  },
+  {
+   "role": "assistant",
+   "text": "Now let me look at the complete world_to_pixel_values method and understand what needs to be changed:\n\nThe issue is that when we have dropped world dimensions, we need to use the actual values of those dimensions instead of a placeholder. The fix is to:\n\n1. Build a mapping of dropped world dimension indices to their values\n2. Use this mapping in the loop\n\nHere's my fix:\n\n```python\ndef world_to_pixel_values(self, *world_arrays):\n    world_arrays = tuple(map(np.asanyarray, world_arrays))\n    world_arrays_new = []\n    iworld_curr = -1\n    \n    # Get the dropped world dimension values\n    dropped_dims = self.dropped_world_dimensions\n    dropped_values = dropped_dims.get(\"value\", [])\n    \n    # Create a mapping from dropped world dimension index to value\n    dropped_world_indices = [i for i in range(self._wcs.world_n_dim) if i not in self._world_keep]\n    dropped_value_map = {idx: val for idx, val in zip(dropped_world_indices, dropped_values)}\n    \n    for iworld in range(self._wcs.world_n_dim):\n        if iworld in self._world_keep:\n            iworld_curr += 1\n            world_arrays_new.append(world_arrays[iworld_curr])\n        else:\n            # Use the actual dropped world dimension value\n            world_arrays_new.append(dropped_value_map[iworld])\n    \n    world_arrays_new = np.broadcast_arrays(*world_arrays_new)\n    pixel_arrays = list(self._wcs.world_to_pixel_values(*world_arrays_new))\n    \n    for ipixel in range(self._wcs.pixel_n_dim):\n        if isinstance(self._slices_pixel[ipixel], slice) and self._slices_pixel[ipixel].start is not None:\n            pixel_arrays[ipixel] -= self._slices_pixel[ipixel].start\n    \n    # Detect the case of a length 0 array\n    if isinstance(pixel_arrays, np.ndarray) and not pixel_arrays.shape:\n        return pixel_arrays\n    pixel = tuple(pixel_arrays[ip] for ip in self._pixel_keep)\n    if self.pixel_n_dim == 1 and self._wcs.pixel_n_dim > 1:\n        pixel = pixel[0]\n    return pixel\n```\n\nLet me now apply this fix to the file:",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 8393
+  }
+ ],
+ "task_id": "astropy__astropy-13579",
+ "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+ "gold": [
+  "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+ ],
+ "score": {
+  "hit": 0,
+  "recall": 0.0,
+  "precision": 0.0,
+  "n_submitted": 0
+ }
+}
