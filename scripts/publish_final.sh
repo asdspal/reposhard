@@ -82,7 +82,7 @@ done
 echo "== conditional artifacts =="
 check_conditional() {
     req="$1" artifact="$2"
-    line=$(grep "$req" SUBMISSION.md | grep "T-0" | head -1 || true)
+    line=$(grep "$req" SUBMISSION.md | grep -E "PASS|BLOCKED|ADVERSE|FAIL" | head -1 || true)
     case "$line" in
         *"$req PASS"*)
             if [ ! -e "$artifact" ]; then
@@ -121,5 +121,6 @@ if [ "${REPOSHARD_PUBLISH_SKIP_CHECK:-0}" != "1" ]; then
         echo "FAIL: the README first-result query failed in the clone" >&2
         exit 1
     fi
+fi
 
 echo "PUBLISH_PASS local=$LOCAL_HEAD remote=$REMOTE_HEAD clone=$CLONE_HEAD"
