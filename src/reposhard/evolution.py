@@ -14,6 +14,10 @@ COUNT_FLOOR = 3
 
 def write_evolution_shard(path, included, head_paths):
     """Write evolution.rl at path from the included commit file-sets."""
+    from reposhard.bodyguard import assert_no_body
+
+    all_paths = sorted({p for files in included for p in files} | set(head_paths))
+    assert_no_body(all_paths)
     if os.path.exists(path):
         os.remove(path)
     ch = churn(included)

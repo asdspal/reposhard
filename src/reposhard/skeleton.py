@@ -49,6 +49,9 @@ def discover_modules(repo):
 
 def write_module_rows(db, rows):
     """Write Module {path, summary, loc} nodes into the skeleton shard."""
+    from reposhard.bodyguard import assert_no_body
+
+    assert_no_body([r["summary"] for r in rows] + [r["path"] for r in rows])
     if rows:
         db.execute(
             "UNWIND $rows AS r CREATE (:Module {path: r.path, summary: r.summary, loc: r.loc})",
@@ -62,9 +65,12 @@ def write_public_api_rows(db, module_path, rows):
     An EXPOSES row whose module differs from its PublicAPI is rejected
     (OD-006 item 6, OD-010 item 4).
     """
+    from reposhard.bodyguard import assert_no_body
+
     for row in rows:
         if not row["id"].startswith(f"py:{module_path}:"):
             raise ValueError(f"EXPOSES module mismatch: {row['id']} under {module_path}")
+    assert_no_body([r["signature"] for r in rows])
     params = [
         {
             "module_path": module_path,

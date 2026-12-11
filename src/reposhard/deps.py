@@ -63,6 +63,9 @@ def extract_tests(relpath, tree):
 
 def write_deps_rows(db, files, symbols, tests):
     """Write File, Symbol, Test nodes and DEFINED_IN edges into deps.rl."""
+    from reposhard.bodyguard import assert_no_body
+
+    assert_no_body([s["signature"] for s in symbols] + [t_["signature"] for t_ in tests])
     if files:
         db.execute(
             "UNWIND $rows AS r CREATE (:File {path: r.path, lang: 'python'})",
