@@ -19,9 +19,9 @@ import relate
 
 from reposhard.generation import canonical_shard_bytes, shard_sha256
 from reposhard.query_budget import (
-    CALL_BUDGET_MS,
     STATEMENT_BUDGET_S,
     QueryTimeout,
+    current_budget_ms,
     is_timeout_error,
 )
 from reposhard.readpath import QUERY_COUNTER, ReadFailure
@@ -48,7 +48,7 @@ class Snapshot:
         self._dbs = {}
 
     def __enter__(self):
-        self._deadline = time.monotonic() + CALL_BUDGET_MS / 1000.0
+        self._deadline = time.monotonic() + current_budget_ms() / 1000.0
         handle = self.handle
         blobs = {}
         for name, entry in sorted(handle.manifest["shards"].items()):

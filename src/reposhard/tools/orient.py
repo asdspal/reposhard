@@ -15,7 +15,7 @@ from reposhard.envelope import error, success
 from reposhard.generation import shard_sha256
 from reposhard.query_budget import QueryTimeout
 from reposhard.readpath import ReadFailure, open_current
-from reposhard.snapshot import query as snapshot_query
+from reposhard.snapshot import Snapshot
 
 TOKEN_SPLIT = re.compile(r"[^a-z0-9]+")
 
@@ -79,18 +79,20 @@ def reposhard_orient(out_dir, query, k=None):
     except ReadFailure as exc:
         return error(exc.code)
     try:
-        qtokens = tokens(valid["query"])
-        api_rows = snapshot_query(handle, "skeleton.rl", ORIENT_QUERY_SHAPES["public_api"])
-        module_rows = snapshot_query(handle, "skeleton.rl", ORIENT_QUERY_SHAPES["module"])
-        scored = score_rows(api_rows, module_rows, qtokens)
-        cap = valid["k"]
-        truncated = len(scored) > cap
-        rows = []
-        for score_value, row in scored[:cap]:
-            row["score"] = score_value
-            rows.append(row)
-        sha = shard_sha256(os.path.join(handle.gen_dir, "skeleton.rl"))
-        return success(rows, "skeleton.rl", sha, handle.generation, truncated=truncated)
+        with Snapshot(handle) as snap:
+            qtokens = tokens(valid["query"])
+            api_rows = snap.execute("skeleton.rl", ORIENT_QUERY_SHAPES["public_api"])
+            module_rows = snap.execute("skeleton.rl", ORIENT_QUERY_SHAPES["module"])
+            scored = score_rows(api_rows, module_rows, qtokens)
+            cap = valid["k"]
+            truncated = len(scored) > cap
+            rows = []
+            for score_value, row in scored[:cap]:
+                row["score"] = score_value
+                rows.append(row)
+            snap.recheck()
+            sha = shard_sha256(os.path.join(handle.gen_dir, "skeleton.rl"))
+            return success(rows, "skeleton.rl", sha, handle.generation, truncated=truncated)
     except ReadFailure as exc:
         return error(exc.code)
     except QueryTimeout:

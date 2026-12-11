@@ -44,6 +44,29 @@ def execute_with_budget(conn, statement, params=None):
     return cur.fetchall()
 
 
+import contextvars
+
+_BUDGET_OVERRIDE = contextvars.ContextVar("reposhard_budget_override", default=None)
+
+
+def current_budget_ms():
+    override = _BUDGET_OVERRIDE.get()
+    return override if override is not None else CALL_BUDGET_MS
+
+
+class budget_override:
+    """Test seam: pin the per-call budget for the wrapped block."""
+
+    def __init__(self, ms):
+        self.ms = ms
+
+    def __enter__(self):
+        self._token = _BUDGET_OVERRIDE.set(self.ms)
+
+    def __exit__(self, *exc):
+        _BUDGET_OVERRIDE.reset(self._token)
+
+
 class CallBudget:
     """The 5000 ms per-call budget across the statements of one tool call."""
 
