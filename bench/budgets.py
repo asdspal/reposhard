@@ -24,12 +24,21 @@ class Budget:
     The first limit reached stops the arm: spend() returns False once a budget
     is exhausted, and the invocation count never exceeds the limit."""
 
-    def __init__(self):
+    def __init__(self, overrides=None):
         self.invocations = 0
         self.bytes = 0
         self.tokens = 0
         self.started = time.monotonic()
         self.stopped_by = None
+        # test seam only: benchmark runs never pass overrides (OD-004 item 5)
+        self._limits = {
+            "invocations": INVOCATION_LIMIT,
+            "bytes": BYTE_LIMIT,
+            "tokens": TOKEN_LIMIT,
+            "wall_seconds": WALL_LIMIT_SECONDS,
+        }
+        if overrides:
+            self._limits.update(overrides)
 
     def wall_seconds(self):
         return time.monotonic() - self.started
@@ -37,13 +46,13 @@ class Budget:
     def exhausted(self):
         if self.stopped_by:
             return True
-        if self.invocations >= INVOCATION_LIMIT:
+        if self.invocations >= self._limits["invocations"]:
             self.stopped_by = "invocations"
-        elif self.bytes >= BYTE_LIMIT:
+        elif self.bytes >= self._limits["bytes"]:
             self.stopped_by = "bytes"
-        elif self.tokens >= TOKEN_LIMIT:
+        elif self.tokens >= self._limits["tokens"]:
             self.stopped_by = "tokens"
-        elif self.wall_seconds() >= WALL_LIMIT_SECONDS:
+        elif self.wall_seconds() >= self._limits["wall_seconds"]:
             self.stopped_by = "wall_seconds"
         return self.stopped_by is not None
 

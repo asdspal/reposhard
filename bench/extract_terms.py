@@ -55,7 +55,11 @@ def extract(issue_text, repo):
             continue
         syms = sorted({s for s in info["symbols"] if s in idents})
         matched[dotted] = {"path": info["path"], "symbols": syms}
-    return {"modules": matched}
+    query_terms = []
+    for dotted in sorted(matched):
+        query_terms.append(dotted)
+        query_terms.extend(matched[dotted]["symbols"])
+    return {"modules": matched, "query": " ".join(query_terms)}
 
 
 def main():
