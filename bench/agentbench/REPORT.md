@@ -79,6 +79,50 @@ exactly cost reasons, the capability-levelling effect is the one that matters �
 and it is the effect grep cannot replicate at any price, because the missing
 ingredient is not computation but index structure.
 
+
+## Bottom line — are the benefits tangible?
+
+Yes, but narrow and conditional — and the conditions matter as much as the benefits.
+
+**Tangible (measured, replicated):**
+
+1. **Capability on hard localization tasks for cheap models.** 13398: 3/3 vs
+   0/3, consistent across repetitions, mechanism visible in the transcripts.
+   A Haiku-class agent with shards genuinely does what it cannot do with grep.
+2. **Cost for strong models.** Sonnet: 24% fewer tokens, earlier gold contact,
+   success held constant at 8/8 both arms. At scale, token cost is dollars.
+3. **Context economics at scale.** The fixed-procedure benchmark shows grep is
+   infeasible at astropy scale within agent-sized byte budgets (0/10, every
+   task budget-exhausted). Shards answer in kilobytes. Structural, not
+   incremental.
+
+**Conditional — the honest catches:**
+
+1. **The benefit only exists if the agent uses the tools.** Our own data is
+   the strongest evidence against practical impact: given both toolsets, the
+   agent chose grep 204:4 and gained nothing. In real deployments agents carry
+   full toolkits — unless the host forces shard-first navigation or the agent
+   is trained/prompted toward it, the benefit evaporates. This is the largest
+   gap between measurable benefit and realized benefit, and it makes adoption
+   ergonomics — default-on integration, host-level enforcement, better tool
+   descriptions — the next product problem, not the index.
+2. **The capability win covers a minority of tasks.** Two of ten tasks showed
+   clear separation; easy tasks are arm-neutral. The aggregate 23 vs 20/30 is
+   within what noise could plausibly explain — the per-task pattern, not the
+   total, is what carries the claim.
+3. **Under Haiku, shards cost more tokens, not fewer** (169k vs 150k mean),
+   because harder tasks get attempted longer. The small-model value is
+   success, not cost.
+4. **Scope.** One repository, one task type, localization rather than
+   end-to-end patching, Python only. Nothing here measures multi-language
+   codebases or patch correctness.
+
+**Bottom line.** The benefits are real but specific: non-obvious localization
+in large repositories, cheap models, cost-sensitive strong-model deployments.
+They are not general — nobody should claim "agents are better with RepoShard"
+without the qualifiers. The honest summary: measurably yes on hard tasks, and
+we measured exactly when it is not.
+
 ## Honest limitations
 
 - Localization, not patching: we do not measure whether the fix would be correct.
