@@ -7,6 +7,7 @@ continues (OD-007 item 8).
 import ast
 import os
 
+from reposhard.names import bind_from_import
 from reposhard.pyparse import production_symbols
 from reposhard.symbol_id import assign_ids
 
@@ -91,4 +92,79 @@ def write_deps_rows(db, files, symbols, tests):
             "UNWIND $rows AS r CREATE (:Test {id: r.id, path: r.path, name: r.name,"
             " start_line: r.start_line, start_column: r.start_column, signature: r.signature})",
             {"rows": tests},
+        )
+
+
+def extract_imports(relpath, tree, index, fullpath):
+    """IMPORTS rows and unresolved entries of one file (blueprint 7.0a).
+
+    One row per import statement that resolves to exactly one repository
+    file. External imports, structural ambiguity and unresolved names give
+    unresolved entries instead. Definition-level ambiguity inside one file
+    still yields the file edge; the ambiguity surfaces at call sites.
+    """
+    with open(fullpath, errors="replace") as fh:
+        source = fh.read()
+    rows = []
+    unresolved = []
+
+    def unres(node, reason, text, candidates=None):
+        entry = {"file": relpath, "line": node.lineno, "column": node.col_offset,
+                 "reason": reason, "text": text}
+        if candidates:
+            entry["candidates"] = candidates
+        unresolved.append(entry)
+
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                text = ast.get_source_segment(source, node) or ""
+                target = index.module_file(alias.name)
+                if target is None:
+                    unres(node, "external_import", text)
+                else:
+                    rows.append({"importer": relpath, "imported": target,
+                                 "line": node.lineno, "column": node.col_offset,
+                                 "statement": text})
+                break  # one row per statement; multi-alias imports use the first
+        elif isinstance(node, ast.ImportFrom):
+            text = ast.get_source_segment(source, node) or ""
+            module = index.resolve_module(relpath, node.module, node.level)
+            if not module:
+                unres(node, "external_import", text)
+                continue
+            base = module.replace(".", "/")
+            if not index.has(base + ".py") and not index.has(base + "/__init__.py"):
+                unres(node, "external_import", text)
+                continue
+            # one row per statement: resolve the first alias for the file edge
+            alias = node.names[0]
+            status, detail = bind_from_import(index, module, alias.name)
+            if status == "external_import":
+                unres(node, "external_import", text)
+            elif status == "ambiguous_import" and detail and ":" not in str(detail[0]):
+                # structural ambiguity: two candidate files, no single edge target
+                unres(node, "ambiguous_import", text, detail)
+            else:
+                # the file edge follows the module resolution, not the name
+                # binding: deps fixture evidence (from .d import h, from .c import h)
+                # writes the edge even when the name binding fails or is ambiguous;
+                # binding failures surface at call sites instead
+                target = detail if status == "submodule" else index.module_file(module)
+                if target is not None:
+                    rows.append({"importer": relpath, "imported": target,
+                                 "line": node.lineno, "column": node.col_offset,
+                                 "statement": text})
+    rows.sort(key=lambda r: (r["line"], r["column"]))
+    unresolved.sort(key=lambda r: (r["line"], r["column"]))
+    return rows, unresolved
+
+
+def write_import_rows(db, rows):
+    """IMPORTS edges: importer File to imported File, one row per statement."""
+    if rows:
+        db.execute(
+            "UNWIND $rows AS r MATCH (a:File {path: r.importer}), (b:File {path: r.imported})"
+            " CREATE (a)-[:IMPORTS {line: r.line, column: r.column, statement: r.statement}]->(b)",
+            {"rows": rows},
         )
