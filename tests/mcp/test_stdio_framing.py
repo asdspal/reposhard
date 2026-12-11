@@ -12,11 +12,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 
 
-def run_stdio(lines, timeout=15):
+def run_stdio(lines, timeout=15, out=None):
     """Feed lines to the stdio server, return (stdout_lines, stderr, returncode)."""
     payload = "".join(line + "\n" for line in lines)
     proc = subprocess.run(
-        [sys.executable, "-m", "reposhard", "serve", "stdio"],
+        [sys.executable, "-m", "reposhard", "serve", "stdio", "--out", out or "/tmp"],
         input=payload, capture_output=True, text=True, timeout=timeout,
         check=False,
         cwd=str(ROOT))

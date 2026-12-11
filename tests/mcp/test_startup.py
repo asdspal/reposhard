@@ -58,7 +58,7 @@ def test_initialize_is_answered_within_ten_seconds():
     import sys
     start = time.monotonic()
     proc = subprocess.run(
-        [sys.executable, "-m", "reposhard", "serve", "stdio"],
+        [sys.executable, "-m", "reposhard", "serve", "stdio", "--out", "/tmp"],
         input=json.dumps({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}) + "\n",
         capture_output=True, text=True, timeout=15, check=False)
     elapsed = time.monotonic() - start

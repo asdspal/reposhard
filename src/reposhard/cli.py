@@ -15,23 +15,31 @@ def main(argv=None):
     index_parser.add_argument("--out", required=True, help="output directory for the shards")
     serve_parser = sub.add_parser("serve", help="serve the MCP tools")
     serve_parser.add_argument("transport", choices=["stdio", "http"], help="transport to serve")
+    serve_parser.add_argument("--out", required=True,
+                              help="shard directory of a completed index run")
+    serve_parser.add_argument("--host", default="127.0.0.1", help="HTTP bind host (loopback only)")
     serve_parser.add_argument("--port", type=int, default=8765, help="HTTP listen port")
-    serve_parser.add_argument("--shards", default="shards",
-                              help="output directory of a completed index run")
     args = parser.parse_args(argv)
     if args.command == "serve":
-        from reposhard.mcp.dispatcher import configure, dispatch
-        from reposhard.mcp.startup import StartFailure, bind_http, check_versions
+        from reposhard.mcp.adapter import Adapter
+        from reposhard.mcp.startup import StartFailure, check_versions
         try:
             check_versions()
         except StartFailure as exc:
             print(str(exc), file=sys.stderr)
             return 1
-        configure(args.shards)
+        adapter = Adapter(args.out)
         if args.transport == "stdio":
+            from reposhard.mcp.dispatcher import dispatch
             from reposhard.mcp.stdio import serve_streams
             serve_streams(dispatch)
+            adapter.close()
             return 0
+        if args.host != "127.0.0.1":
+            print("start failure: the MCP listener binds 127.0.0.1 only; "
+                  "the start hint: omit --host", file=sys.stderr)
+            return 1
+        from reposhard.mcp.startup import bind_http
         try:
             server = bind_http(args.port)
         except StartFailure as exc:
