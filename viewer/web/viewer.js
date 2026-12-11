@@ -1,5 +1,6 @@
 /* RepoShard viewer: open a shard bundle in the browser, zero network after load. */
 import init, { RelateDb } from './relate.js';
+import { mountExplorer } from './explorer.js';
 
 const fileInput = document.getElementById('file');
 const openBtn = document.getElementById('open');
@@ -39,6 +40,11 @@ openBtn.addEventListener('click', async () => {
       out.push(`== ${label}: ${query}\n${reply}`);
     }
     resultArea.textContent = out.join('\n\n');
+    try {
+      window.__explorer = mountExplorer(db);
+    } catch (graphExc) {
+      errorArea.textContent = 'graph render: ' + String(graphExc && graphExc.message ? graphExc.message : graphExc);
+    }
   } catch (exc) {
     errorArea.textContent = String(exc && exc.message ? exc.message : exc);
   } finally {

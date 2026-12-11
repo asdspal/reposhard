@@ -50,6 +50,20 @@ python3 -m venv .venv
 
 The repository ships committed sample shards for `psf/requests` at commit `76dfda3dbbe33933fa68700320ad889a3b97aa6a`, so the `serve` command above answers queries immediately after install. Point any MCP host at the stdio server (or use `serve http --out shards` for streamable HTTP on 127.0.0.1) and call `reposhard_orient`, `reposhard_blast_radius`, or `reposhard_hidden_coupling`.
 
+## Browser shard explorer (zero network)
+
+The same shards open visually in a web browser — the pinned Relate WASM build runs the queries locally, offline:
+
+```sh
+cd viewer/web
+python3 -m http.server 8377
+# open http://127.0.0.1:8377/ in a browser, click "Choose File" and pick
+# shards/web/skeleton.rl (module/API structure), deps.rl (calls/imports/tests),
+# or evolution.rl (co-change coupling) from this repository
+```
+
+The explorer renders the shard as an interactive graph — drag to pan, scroll to zoom, click any node for its properties, use the search box to highlight files or symbols by name. No server-side component: after the page assets load, the shard never leaves the machine (the browser proof, T-024, asserts zero network requests after the file is set — extended in M7.9 to assert the rendered graph itself equals the committed shard, node for node, edge for edge).
+
 ## Persistent store path
 
 `shards/` in this repository is the persistent store: `shards/current` points at the active generation under `shards/generations/gen-*/`, which holds `skeleton.rl`, `deps.rl`, `evolution.rl`, and `manifest.json` with per-shard SHA-256 hashes. Every tool response carries the shard name, hash, and generation it was answered from.

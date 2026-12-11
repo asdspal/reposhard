@@ -160,6 +160,12 @@ if (seedRowsList[0].path !== 'src/requests/help.py') {
   fail('seed_path', `got ${seedRowsList[0].path}`);
 }
 
+// the explorer rendered the same graph on canvas (M7.9 visual explorer)
+const graphCounts = JSON.parse(await evaluate('JSON.stringify(window.__graphCounts || null)'));
+if (!graphCounts) fail('graph_render', 'window.__graphCounts never set — explorer did not mount');
+if (graphCounts.nodes !== wantNodes) fail('graph_nodes', `rendered ${graphCounts.nodes}, manifest wants ${wantNodes}`);
+if (graphCounts.edges !== wantEdges) fail('graph_edges', `rendered ${graphCounts.edges}, manifest wants ${wantEdges}`);
+
 // zero network requests after the file was set — settle briefly first
 await new Promise((r) => setTimeout(r, 1000));
 if (requestsAfterSet !== 0) fail('network', `${requestsAfterSet} requests after the file was set`);
@@ -170,7 +176,7 @@ const realErrors = consoleErrors.filter((e) => !e.includes('deprecated'));
 if (realErrors.length) fail('console_error', realErrors[0].slice(0, 300));
 
 console.log(`T024_PASS nodes=${gotNodes} edges=${gotEdges} seed_rows=1 ` +
-  `requests_after_set=0 opens=${openCount}`);
+  `graph=${graphCounts.nodes}/${graphCounts.edges} requests_after_set=0 opens=${openCount}`);
 chrome.kill('SIGKILL');
 server.close();
 process.exit(0);

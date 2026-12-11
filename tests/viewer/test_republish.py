@@ -6,13 +6,17 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_republished_deps_checkpoint():
-    web = ROOT / "shards" / "web" / "deps.rl"
-    assert web.exists(), "shards/web/deps.rl missing — the republish has not run"
+import pytest
+
+
+@pytest.mark.parametrize("shard", ["deps.rl", "skeleton.rl", "evolution.rl"])
+def test_republished_checkpoint(shard):
+    web = ROOT / "shards" / "web" / shard
+    assert web.exists(), f"shards/web/{shard} missing — the republish has not run"
     manifest = json.loads(
         (ROOT / "shards" / "generations" / "gen-76dfda3dbbe3-0adb2ca5" / "manifest.json")
         .read_text())
-    want = manifest["shards"]["deps.rl"]
+    want = manifest["shards"][shard]
     sys.path.insert(0, str(ROOT / "src"))
     import relate
     db = relate.connect(str(web), read_only=True)
@@ -23,10 +27,11 @@ def test_republished_deps_checkpoint():
     assert edges == want["edges"], (edges, want["edges"])
 
 
-def test_checkpoint_is_not_parquet():
+@pytest.mark.parametrize("shard", ["deps.rl", "skeleton.rl", "evolution.rl"])
+def test_checkpoint_is_not_parquet(shard):
     """The Parquet checkpoint is refused by openBundle in the browser (the edge case);
     the republished checkpoint must be JSON or Markdown, not Parquet."""
-    web = ROOT / "shards" / "web" / "deps.rl"
+    web = ROOT / "shards" / "web" / shard
     assert web.exists()
     data = web.read_bytes()
     assert data.find(b"PAR1") == -1, "Parquet checkpoint — refused by openBundle"
