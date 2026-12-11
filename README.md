@@ -18,7 +18,7 @@ Two controlled evaluations, both reproducible from this repository:
 | **RepoShard tools + read_file** | **23/30** |
 | both toolsets available | 20/30 |
 
-The separation is the hard tasks, not the easy ones. On astropy 13398 (4 gold files, location not derivable from the issue text): shard navigation **3/3**, grep **0/3** — complete separation. And a measurable behavioural catch: given both toolsets, the agent chose grep 204 times and orient 4 times, performing exactly like grep-only — the capability pays off only when the agent actually orients. Full transcripts, method, and per-task tables: [bench/agentbench/REPORT.md](bench/agentbench/REPORT.md).
+The separation is the hard tasks, not the easy ones. On astropy 13398 (4 gold files, location not derivable from the issue text): shard navigation **3/3**, grep **0/3** — complete separation. And a measurable behavioural catch: given both toolsets, the agent chose grep 204 times and orient 4 times, performing exactly like grep-only — the capability pays off only when the agent actually orients. Replication with Claude Sonnet 4.6 (16 episodes on the diagnostic subset): both toolsets succeed 8/8, but shard navigation costs 24% fewer tokens with earlier gold-file contact — shards level up cheap models and cut costs for strong ones. Full transcripts, method, and per-task tables: [bench/agentbench/REPORT.md](bench/agentbench/REPORT.md).
 
 **Fixed-procedure benchmark (bench/reports/benchmark.md).** The same 10 tasks with a fixed scripted procedure and byte budgets: the grep baseline is infeasible at astropy scale (0/10, every task budget-exhausted — one import grep returns >64 KiB by itself) while the RepoShard procedure answers in kilobytes.
 

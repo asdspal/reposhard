@@ -29,7 +29,7 @@ page check is manual.
 
 ## Requirement dispositions (M6/M7 exit gates)
 
-R-018b PASS — real-agent evaluation added 2026-12-11: 90 controlled episodes of one real LLM (Claude Haiku 4.5 via Bedrock) localizing the same 10 frozen tasks under three navigation toolsets — shard-only 23/30 gold-file hits vs grep-only 20/30, with complete separation on the hardest task (astropy 13398: shard 3/3, grep 0/3) and a measured tool-choice-inertia finding (both-toolset arm: 204 grep vs 4 orient calls) — bench/agentbench/REPORT.md, METHOD.md, full transcripts in results-final/
+R-018b PASS — real-agent evaluation added 2026-12-11: 90 controlled episodes of one real LLM (Claude Haiku 4.5 via Bedrock) localizing the same 10 frozen tasks under three navigation toolsets — shard-only 23/30 gold-file hits vs grep-only 20/30, with complete separation on the hardest task (astropy 13398: shard 3/3, grep 0/3) and a measured tool-choice-inertia finding (both-toolset arm: 204 grep vs 4 orient calls) — bench/agentbench/REPORT.md, METHOD.md, full transcripts in results-final/ — replicated with Claude Sonnet 4.6 (16 episodes, results-sonnet/): both arms 8/8 but shard navigation 24% fewer tokens and earlier gold contact
 
 R-018 PASS — both benchmark arms ran on all 10 frozen oracle tasks, each row on its own base-commit generation (oracle hash check pass, every generation source_commit equals its base_commit): Arm A 0/10 successes (all 10 budget_exhausted — one grep over astropy already exceeds the 64 KiB byte budget), Arm B 2/10 successes — bench/reports/benchmark.md
 
