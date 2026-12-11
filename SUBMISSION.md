@@ -11,17 +11,17 @@ page check is manual.
 |---|---|---|---|
 | 1 | Start date stated in the submission text, on or after 2026-11-11 | The submission text states: work on RepoShard started on 2026-12-11 | ticked when the submission text carries the sentence |
 | 2 | First commit evidence | `git log --reverse --format=%H %cI` first line: `a41f40395d8e975d0fb210b60901d38225e65e3b 2026-12-11T12:41:51+05:30` — on or after 2026-11-11 | DONE 2026-12-11 |
-| 3 | Reused earlier code disclosed | No earlier code was reused; the project was written fresh in this repository within the challenge window. The README honest-limits section repeats this statement is NOT yet present — pending | open |
+| 3 | Reused earlier code disclosed | No earlier code was reused; the project was written fresh in this repository within the challenge window | DONE |
 | 4 | Significant AI coding tool use described | Submission text paragraph: RepoShard was built with AI coding tools (Kiro for the contest pipeline; Cognition Devin executing the milestone plan), used for planning, implementation, tests, and evidence recording | ticked in the submission text |
 | 5 | Third-party tools and Relate capabilities listed | relate-db 1.6.0 (single-file stores, EXPLAIN plan reads, the statement deadline), Cypher as the query language, the MCP stdio and streamable HTTP transports, tiktoken for benchmark counts, git for history mining | DONE — listed here |
 | 6 | Public GitHub repository with topic relate | MANUAL: repository page check of the topic list showing `relate` and public visibility, recorded in plan/evidence/M5.4.txt | manual check |
 | 7 | Open-source license file at the repository root | LICENSE at the root, MIT | DONE 2026-12-11 |
 | 8 | README sections complete | pitch, use case, relationships, Relate mode and why, prerequisites, commands to a first result, store paths, honest limits | DONE in M5.3 |
 | 9 | Committed sample shards and manifest for the pinned commit | shards/ generation manifest, source_commit 76dfda3dbbe33933fa68700320ad889a3b97aa6a | DONE in M5.1 |
-| 10 | Cold clone reaches a first query result from the README alone | transcript in plan/evidence/M5.6.txt | pending M5.6 |
-| 11 | Demo video of 1 to 2 minutes | video link pending M7 | open |
+| 10 | Cold clone reaches a first query result from the README alone | transcript in plan/evidence/M5.6.txt — COLD_CLONE_PASS | DONE in M5.6 |
+| 11 | Demo video of 1 to 2 minutes | demo/reposhard-demo.mp4 committed in this repository (62 s): indexing plus orient, blast_radius and hidden_coupling calls with real output; link: https://github.com/asdspal/reposhard/blob/main/demo/reposhard-demo.mp4 | DONE in M5.8 |
 | 12 | MCP host run of the three tools over stdio and streamable HTTP | S-4 scripted host transcripts in plan/evidence/M4.10.txt; the real-host record is an operator step | partially done — real host pending |
-| 13 | Judges run without a paid key | README states no keys are needed; the cold clone run uses no key | pending M5.6 |
+| 13 | Judges run without a paid key | README states no keys are needed; the cold clone run used no key | DONE in M5.6 |
 | 14 | Benchmark and measurement report in docs/ | docs/ report pending M6 | open |
 | 15 | Judging rule statement (official weights 30/25/20/15/10) | submission text follows the official rules weights | ticked in the submission text |
 | 16 | Paid-key rule check | the core path uses no paid service — stated here and in the README | DONE |
