@@ -1,0 +1,198 @@
+{
+  "blast": {
+    "1": [
+      {
+        "call_column": 21,
+        "call_line": 128,
+        "column": 0,
+        "depth": 1,
+        "file": "src/requests/help.py",
+        "line": 126,
+        "node_id": "py:src/requests/help.py:main:function:ea1a0f91",
+        "relation": "caller",
+        "signature": "def main()"
+      }
+    ],
+    "2": [
+      {
+        "call_column": 21,
+        "call_line": 128,
+        "column": 0,
+        "depth": 1,
+        "file": "src/requests/help.py",
+        "line": 126,
+        "node_id": "py:src/requests/help.py:main:function:ea1a0f91",
+        "relation": "caller",
+        "signature": "def main()"
+      }
+    ],
+    "3": [
+      {
+        "call_column": 21,
+        "call_line": 128,
+        "column": 0,
+        "depth": 1,
+        "file": "src/requests/help.py",
+        "line": 126,
+        "node_id": "py:src/requests/help.py:main:function:ea1a0f91",
+        "relation": "caller",
+        "signature": "def main()"
+      }
+    ]
+  },
+  "derivation": "independent ast walk of the pinned source plus git log recount; method in tests/golden/derive_expected.py; never from reposhard output",
+  "hidden": {
+    "file": "src/requests/models.py",
+    "rows": [
+      {
+        "churn_score": 4,
+        "count": 3,
+        "path": "tests/informal/test_leaked_connections.py",
+        "weight": 0.75
+      },
+      {
+        "churn_score": 12,
+        "count": 7,
+        "path": "requests/monkeys.py",
+        "weight": 0.5833333333333334
+      },
+      {
+        "churn_score": 7,
+        "count": 4,
+        "path": "src/requests/_types.py",
+        "weight": 0.5714285714285714
+      },
+      {
+        "churn_score": 48,
+        "count": 26,
+        "path": "src/requests/compat.py",
+        "weight": 0.5416666666666666
+      },
+      {
+        "churn_score": 26,
+        "count": 14,
+        "path": "src/requests/hooks.py",
+        "weight": 0.5384615384615384
+      },
+      {
+        "churn_score": 13,
+        "count": 6,
+        "path": "tests/test_cookies.py",
+        "weight": 0.46153846153846156
+      },
+      {
+        "churn_score": 11,
+        "count": 5,
+        "path": "src/requests/_internal_utils.py",
+        "weight": 0.45454545454545453
+      },
+      {
+        "churn_score": 55,
+        "count": 25,
+        "path": "src/requests/exceptions.py",
+        "weight": 0.45454545454545453
+      },
+      {
+        "churn_score": 28,
+        "count": 12,
+        "path": "requests/_config.py",
+        "weight": 0.42857142857142855
+      },
+      {
+        "churn_score": 19,
+        "count": 8,
+        "path": "src/requests/help.py",
+        "weight": 0.42105263157894735
+      },
+      {
+        "churn_score": 43,
+        "count": 17,
+        "path": "src/requests/structures.py",
+        "weight": 0.3953488372093023
+      },
+      {
+        "churn_score": 38,
+        "count": 14,
+        "path": "requests/defaults.py",
+        "weight": 0.3684210526315789
+      },
+      {
+        "churn_score": 11,
+        "count": 4,
+        "path": "src/requests/certs.py",
+        "weight": 0.36363636363636365
+      },
+      {
+        "churn_score": 143,
+        "count": 51,
+        "path": "src/requests/api.py",
+        "weight": 0.35664335664335667
+      },
+      {
+        "churn_score": 17,
+        "count": 6,
+        "path": "pyproject.toml",
+        "weight": 0.35294117647058826
+      },
+      {
+        "churn_score": 12,
+        "count": 4,
+        "path": "setup.cfg",
+        "weight": 0.3333333333333333
+      },
+      {
+        "churn_score": 12,
+        "count": 4,
+        "path": "src/requests/packages.py",
+        "weight": 0.3333333333333333
+      },
+      {
+        "churn_score": 15,
+        "count": 5,
+        "path": "tests/test_requests_ext.py",
+        "weight": 0.3333333333333333
+      },
+      {
+        "churn_score": 25,
+        "count": 8,
+        "path": "tests/test_lowlevel.py",
+        "weight": 0.32
+      },
+      {
+        "churn_score": 16,
+        "count": 5,
+        "path": "tests/test_testserver.py",
+        "weight": 0.3125
+      },
+      {
+        "churn_score": 36,
+        "count": 11,
+        "path": "src/requests/status_codes.py",
+        "weight": 0.3055555555555556
+      }
+    ]
+  },
+  "orient": {
+    "k": 5,
+    "query": "morsel",
+    "rows": [
+      {
+        "api_kind": "function",
+        "name": "morsel_to_cookie",
+        "path": "src/requests/cookies.py",
+        "row_kind": "PublicAPI",
+        "score": 12
+      },
+      {
+        "api_kind": "method",
+        "name": "RequestsCookieJar.set",
+        "path": "src/requests/cookies.py",
+        "row_kind": "PublicAPI",
+        "score": 2
+      }
+    ],
+    "total": 2,
+    "truncated": false
+  },
+  "seed_symbol_id": "py:src/requests/help.py:info:function:ed241335"
+}
