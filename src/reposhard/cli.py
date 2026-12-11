@@ -21,17 +21,21 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.command == "serve":
         from reposhard.mcp.dispatcher import configure, dispatch
+        from reposhard.mcp.startup import StartFailure, bind_http, check_versions
+        try:
+            check_versions()
+        except StartFailure as exc:
+            print(str(exc), file=sys.stderr)
+            return 1
         configure(args.shards)
         if args.transport == "stdio":
             from reposhard.mcp.stdio import serve_streams
             serve_streams(dispatch)
             return 0
-        from reposhard.mcp.http import make_server
         try:
-            server = make_server("127.0.0.1", args.port)
-        except OSError as exc:
-            print(f"start failure: {exc}; the start hint: free the port or pass --port",
-                  file=sys.stderr)
+            server = bind_http(args.port)
+        except StartFailure as exc:
+            print(str(exc), file=sys.stderr)
             return 1
         print(f"reposhard serve http on 127.0.0.1:{args.port}", file=sys.stderr)
         server.serve_forever()
