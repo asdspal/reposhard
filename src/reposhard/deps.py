@@ -118,10 +118,17 @@ def extract_imports(relpath, tree, index, fullpath):
             entry["candidates"] = candidates
         unresolved.append(entry)
 
+    def one_line(node):
+        # parenthesized imports span lines in the source; the stored statement is
+        # the logical import statement collapsed to one line (the no-body guard
+        # rejects multi-line strings, and the statement is one logical line)
+        segment = ast.get_source_segment(source, node) or ""
+        return " ".join(segment.split())
+
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             for alias in node.names:
-                text = ast.get_source_segment(source, node) or ""
+                text = one_line(node)
                 target = index.module_file(alias.name)
                 if target is None:
                     unres(node, "external_import", text)
@@ -131,7 +138,7 @@ def extract_imports(relpath, tree, index, fullpath):
                                  "statement": text})
                 break  # one row per statement; multi-alias imports use the first
         elif isinstance(node, ast.ImportFrom):
-            text = ast.get_source_segment(source, node) or ""
+            text = one_line(node)
             module = index.resolve_module(relpath, node.module, node.level)
             if not module:
                 unres(node, "external_import", text)
