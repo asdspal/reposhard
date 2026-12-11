@@ -1,0 +1,19 @@
+Model inputs: MEASURED values from 1_blueprint/blueprint.md sections 7.4 to 7.6, fixture psf/requests at 76dfda3.
+Scaling: linear in N except RSS = 34.5 MB parent baseline (ESTIMATE proxy) + 19.2 MB x N for the chosen three-shard layout
+(COMPUTED from the 53.7 MB MEASURED 1x value). Fallback combined store: 34.5 MB + 18.0 MB x N (COMPUTED from 52.5 MB).
+
+| Quantity | 1x | 10x | 100x | Limit | Utilisation at 100x | Label |
+|---|---|---|---|---|---|---|
+| files at HEAD | 130 | 1,300 | 13,000 | 20,000 | 65.0 percent | MEASURED at 1x, ESTIMATE above |
+| included commits | 4,883 | 48,830 | 488,300 | 500,000 | 97.7 percent | MEASURED at 1x, ESTIMATE above |
+| nodes, combined | 1,048 | 10,480 | 104,800 | 500,000 | 21.0 percent | MEASURED at 1x, ESTIMATE above |
+| edges, combined | 2,353 | 23,530 | 235,300 | 500,000 | 47.1 percent | MEASURED at 1x, ESTIMATE above |
+| shard bytes, three shards | 815,104 | 8,151,040 | 81,510,400 | 536,870,912 | 15.2 percent | MEASURED at 1x, ESTIMATE above |
+| peak RSS of build (MB), three shards | 53.7 | 226.5 | 1,954.5 | 2,048 | 95.4 percent | COMPUTED from MEASURED and ESTIMATE |
+| peak RSS of build (MB), combined fallback | 52.5 | 214.5 | 1,834.5 | 2,048 | 89.6 percent | COMPUTED from MEASURED and ESTIMATE |
+| index seconds | 1.136 | 11.4 | 113.6 | 1,800 | 6.3 percent | COMPUTED from MEASURED and ESTIMATE |
+| pair contributions | 14,657 | 146,570 | 1,465,700 | 5,000,000 | 29.3 percent | MEASURED at 1x, ESTIMATE above |
+
+Per-call hash of three shards: 3.662 ms at 1x, 36.6 ms at 10x, 366.2 ms at 100x (COMPUTED from the MEASURED hash rate; linear in bytes is ESTIMATE above 1x).
+First limit to bind as N grows: included_commits at 97.7 percent of its limit at 100x (COMPUTED).
+All assertions hold: the model reproduces the stage 1 figures.

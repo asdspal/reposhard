@@ -69,3 +69,35 @@ Note on the denominator: measured source bytes are 4459724, while the S-3
 probe recorded 4451532 for the same commit. The difference is small relative to the
 denominator and both measurements use `git ls-files` at the pinned commit; the measured
 value of this run stands.
+
+## Scale table
+
+Model: `bench/scale_model.py`, a byte copy of `2_system_design/models/capacity_model.py`
+with sha256 8582e59ba8e55ed652d196ba377a9127724191e925c391e6189cd35dbac0dc5c (recorded
+in `bench/scale_model.sha256`). Model output: `bench/reports/scale_model_output.txt`.
+The 53.7 MB figure is the MEASURED peak-RSS input of the 1x memory model (OD-006 item 3);
+the 52.5 MB figure is the combined-layout RSS fallback only. Neither is a byte count
+(OD-007 item 11). Linear scaling in N except RSS = 34.5 MB fixed baseline + 19.2 MB x N
+(COMPUTED from the MEASURED 53.7 MB 1x value).
+
+| Quantity | 1x | 10x | 100x | Limit | Utilisation at 100x | Label |
+|---|---|---|---|---|---|---|
+| files at HEAD | 130 | 1,300 | 13,000 | 20,000 | 65.0 percent | MEASURED at 1x, ESTIMATE above |
+| included commits | 4,883 | 48,830 | 488,300 | 500,000 | 97.7 percent | MEASURED at 1x, ESTIMATE above |
+| nodes, combined | 1,048 | 10,480 | 104,800 | 500,000 | 21.0 percent | MEASURED at 1x, ESTIMATE above |
+| edges, combined | 2,353 | 23,530 | 235,300 | 500,000 | 47.1 percent | MEASURED at 1x, ESTIMATE above |
+| shard bytes, three shards | 815,104 | 8,151,040 | 81,510,400 | 536,870,912 | 15.2 percent | MEASURED at 1x, ESTIMATE above |
+| peak RSS of build (MB), three shards | 53.7 | 226.5 | 1,954.5 | 2,048 | 95.4 percent | COMPUTED from MEASURED and ESTIMATE |
+| peak RSS of build (MB), combined fallback | 52.5 | 214.5 | 1,834.5 | 2,048 | 89.6 percent | COMPUTED from MEASURED and ESTIMATE |
+
+The 100x row is an ESTIMATE throughout — it was not run at that size. The 1x column is
+MEASURED on the pinned fixture. The 10x column is ESTIMATE except where the M6.9
+synthetic-fixture measurement provides a measured comparison (see the manual-check
+note in evidence M6.10); the M6.9 fixture carries one commit, so the history-driven
+rows (included commits, evolution nodes) do not scale in it by construction.
+
+| Quantity | 10x modelled (ESTIMATE) | 10x measured on the synthetic fixture | Label |
+|---|---|---|---|
+| files at HEAD | 1,300 | 1,300 | MEASURED at 10x |
+| peak RSS of build (MB), three shards | 226.5 | see measurement_10x.json | MEASURED at 10x |
+| index wall time (s) | 11.36 | see measurement_10x.json | MEASURED at 10x |
