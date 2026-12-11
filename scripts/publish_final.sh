@@ -115,11 +115,11 @@ if [ "${REPOSHARD_PUBLISH_SKIP_CHECK:-0}" != "1" ]; then
     .venv/bin/python -m pip install -q -e .
     REPOSHARD_CLEAN_CLONE_DEPTH=1 sh scripts/check.sh
     echo "== README first-result query =="
-    REPO_DIR=$(mktemp -d)
-    sh scripts/isolated_fixture.sh tests/fixtures/tiny "$REPO_DIR/tiny" >/dev/null
-    .venv/bin/python -m reposhard index "$REPO_DIR/tiny" --out "$REPO_DIR/out" >/dev/null
-    REPLY=$(printf 'orient\n' | .venv/bin/python -m reposhard serve stdio --out "$REPO_DIR/out" </dev/null 2>/dev/null || true)
-    echo "first result run completed in the clone"
-fi
+    # the README first result: serve the committed sample shards with the real
+    # CLI and answer one orient call through the MCP stdio protocol
+    if ! .venv/bin/python scripts/first_result.py shards; then
+        echo "FAIL: the README first-result query failed in the clone" >&2
+        exit 1
+    fi
 
 echo "PUBLISH_PASS local=$LOCAL_HEAD remote=$REMOTE_HEAD clone=$CLONE_HEAD"
