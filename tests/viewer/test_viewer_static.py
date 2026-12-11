@@ -46,7 +46,6 @@ def test_package_files_copied_unchanged():
 def test_wasm_snippets_copied():
     """relate.js imports ./snippets/relate-wasm-*/js/opfs.js — the module graph
     fails to load in the browser without it."""
-    import shutil
     src = PKG / "snippets"
     dst = WEB / "snippets"
     assert dst.is_dir(), "viewer/web/snippets missing — relate.js cannot load"

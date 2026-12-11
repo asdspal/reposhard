@@ -227,8 +227,14 @@ def main(argv=None):
                 else:
                     targets = extract_targets_b(report)
                     text = output_text_b(report)
+                rep = rec[arm_key]
+                exhausted = (rep["bytes"] >= rep["budgets"]["bytes"]
+                             or rep["tokens"] >= rep["budgets"]["tokens"]
+                             or rep["invocations"] >= rep["budgets"]["invocations"]
+                             or rep["wall_seconds"] >= rep["budgets"]["wall_seconds"])
                 results.append({"task_id": tid, "arm": arm_name,
-                                "targets_found": targets, "output_text": text})
+                                "targets_found": targets, "output_text": text,
+                                "budget_exhausted": exhausted})
             task_rows.append((row_out, rec))
     # score
     results_path = out_dir / "results.jsonl"

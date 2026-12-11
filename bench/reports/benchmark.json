@@ -1,0 +1,395 @@
+{
+  "budgets": {
+    "bytes": 65536,
+    "invocations": 42,
+    "tokens": 8192,
+    "wall_seconds": 60
+  },
+  "failures": {
+    "budget_exhausted": 11,
+    "missing_target": 7
+  },
+  "non_code_targets": 0,
+  "oracle_hash_check": "pass",
+  "rows": [
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 59465,
+        "failure_reason": "budget_exhausted",
+        "invocations": 7,
+        "success": false,
+        "tokens": 14372,
+        "wall_seconds": 2.203
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 8411,
+        "failure_reason": null,
+        "invocations": 2,
+        "success": true,
+        "tokens": 2570,
+        "wall_seconds": 2.351
+      },
+      "base_commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+      "checkout_head": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+      "generation_id8": "e77814bd",
+      "generation_source_commit": "d16bfe05a744909de4b27f5875fe0d4ed41ce607",
+      "index_setup_seconds": 188.592,
+      "oracle_sha256": "0a96f1f285fdf1f84177ef60bc495b9f2bf7482e3e2da888095a59f7e55f7ea4",
+      "task_id": "astropy__astropy-12907"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 143946,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 32565,
+        "wall_seconds": 0.695
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 5455,
+        "failure_reason": "missing_target",
+        "invocations": 1,
+        "success": false,
+        "tokens": 1779,
+        "wall_seconds": 1.011
+      },
+      "base_commit": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+      "checkout_head": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+      "generation_id8": "267e0402",
+      "generation_source_commit": "298ccb478e6bf092953bca67a3d29dc6c35f6752",
+      "index_setup_seconds": 180.848,
+      "oracle_sha256": "4ed107961ae28aa7d63ad1098242e83d71c9aa456ffa97ad47142b5c3200c105",
+      "task_id": "astropy__astropy-13033"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 144530,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 32661,
+        "wall_seconds": 1.16
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 6150,
+        "failure_reason": "missing_target",
+        "invocations": 1,
+        "success": false,
+        "tokens": 1921,
+        "wall_seconds": 1.608
+      },
+      "base_commit": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+      "checkout_head": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+      "generation_id8": "9935edd7",
+      "generation_source_commit": "6ed769d58d89380ebaa1ef52b300691eefda8928",
+      "index_setup_seconds": 188.812,
+      "oracle_sha256": "6db6e38d2d980af3329af83ff48dc8417eb78b4bdbccef21bba5f5f7b524b31f",
+      "task_id": "astropy__astropy-13236"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 144921,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 32775,
+        "wall_seconds": 0.928
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 36009,
+        "failure_reason": "budget_exhausted",
+        "invocations": 3,
+        "success": false,
+        "tokens": 10879,
+        "wall_seconds": 4.218
+      },
+      "base_commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+      "checkout_head": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+      "generation_id8": "3d36c5e6",
+      "generation_source_commit": "6500928dc0e57be8f06d1162eacc3ba5e2eff692",
+      "index_setup_seconds": 207.862,
+      "oracle_sha256": "de6cbdd64a10a8dfa954cad9c9dde1cde69a094579ff17457535473629dd7ef9",
+      "task_id": "astropy__astropy-13398"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 144981,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 32785,
+        "wall_seconds": 0.474
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 5663,
+        "failure_reason": "missing_target",
+        "invocations": 1,
+        "success": false,
+        "tokens": 1813,
+        "wall_seconds": 0.845
+      },
+      "base_commit": "19cc80471739bcb67b7e8099246b391c355023ee",
+      "checkout_head": "19cc80471739bcb67b7e8099246b391c355023ee",
+      "generation_id8": "125cea51",
+      "generation_source_commit": "19cc80471739bcb67b7e8099246b391c355023ee",
+      "index_setup_seconds": 242.602,
+      "oracle_sha256": "2c5a9f5d1bd65bea48a1c2a41a3b0be6d23814bc1f12b8c6a40c63922fbaf695",
+      "task_id": "astropy__astropy-13453"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 145232,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 32826,
+        "wall_seconds": 0.7
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 16663,
+        "failure_reason": "missing_target",
+        "invocations": 4,
+        "success": false,
+        "tokens": 5411,
+        "wall_seconds": 5.321
+      },
+      "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+      "checkout_head": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+      "generation_id8": "d2910750",
+      "generation_source_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+      "index_setup_seconds": 185.101,
+      "oracle_sha256": "4827a43da99b52caaa04c6ef66f89db602dea8933d64cfada1fa500aa10744cd",
+      "task_id": "astropy__astropy-13579"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 140819,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 31514,
+        "wall_seconds": 0.597
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 4455,
+        "failure_reason": "missing_target",
+        "invocations": 1,
+        "success": false,
+        "tokens": 1420,
+        "wall_seconds": 1.315
+      },
+      "base_commit": "5250b2442501e6c671c6b380536f1edb352602d1",
+      "checkout_head": "5250b2442501e6c671c6b380536f1edb352602d1",
+      "generation_id8": "0bd73118",
+      "generation_source_commit": "5250b2442501e6c671c6b380536f1edb352602d1",
+      "index_setup_seconds": 212.821,
+      "oracle_sha256": "540b7570a64d4c0a0c905fa8f1d0f3d53c41739f3a856a48d15797de8500eae2",
+      "task_id": "astropy__astropy-13977"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 141092,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 31648,
+        "wall_seconds": 0.739
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 4807,
+        "failure_reason": "missing_target",
+        "invocations": 1,
+        "success": false,
+        "tokens": 1517,
+        "wall_seconds": 2.11
+      },
+      "base_commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+      "checkout_head": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+      "generation_id8": "81a22f3b",
+      "generation_source_commit": "1a4462d72eb03f30dc83a879b1dd57aac8b2c18b",
+      "index_setup_seconds": 179.853,
+      "oracle_sha256": "4068d4c4e8adc8b311c13b4cd596afd6d31c57da9ae0d076d4e277bdfb9886b1",
+      "task_id": "astropy__astropy-14096"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 140771,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 31504,
+        "wall_seconds": 0.584
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 7895,
+        "failure_reason": "missing_target",
+        "invocations": 2,
+        "success": false,
+        "tokens": 2596,
+        "wall_seconds": 2.201
+      },
+      "base_commit": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+      "checkout_head": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+      "generation_id8": "fba5e008",
+      "generation_source_commit": "a5917978be39d13cd90b517e1de4e7a539ffaa48",
+      "index_setup_seconds": 197.592,
+      "oracle_sha256": "910fc96c43c1a68f52a5d24b5dc9de8d987c45e04bf9842d18477ed5bb27ecba",
+      "task_id": "astropy__astropy-14182"
+    },
+    {
+      "arm_a": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 141587,
+        "failure_reason": "budget_exhausted",
+        "invocations": 1,
+        "success": false,
+        "tokens": 31740,
+        "wall_seconds": 0.545
+      },
+      "arm_b": {
+        "budgets": {
+          "bytes": 65536,
+          "invocations": 42,
+          "tokens": 8192,
+          "wall_seconds": 60
+        },
+        "bytes": 5343,
+        "failure_reason": null,
+        "invocations": 1,
+        "success": true,
+        "tokens": 1664,
+        "wall_seconds": 0.927
+      },
+      "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+      "checkout_head": "cdb66059a2feb44ee49021874605ba90801f9986",
+      "generation_id8": "142eeb03",
+      "generation_source_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+      "index_setup_seconds": 191.549,
+      "oracle_sha256": "556f34435a927dd7c991745da48f55dc206e7683fb817e5638c44d6628d81f5a",
+      "task_id": "astropy__astropy-14309"
+    }
+  ],
+  "successes": {
+    "A": 0,
+    "B": 2
+  },
+  "task_count": 10,
+  "tasks_csv_sha256": "a8cc9bf599394a7c8b8d6500ff7e88814566deca3cb33062028db76799edf2de",
+  "total_bytes": 21109,
+  "total_tokens": 6449,
+  "wall_seconds": 2045.079
+}

@@ -102,3 +102,35 @@ def test_hand_example_scores(tmp_path):
     assert by_arm["A"]["tokens"] > 0
     assert report["successes"] == 1
     assert report["failures"]["missing_target"] == 1
+
+
+def test_budget_exhausted_reason_when_arm_stopped_on_a_budget(tmp_path):
+    """17.2: failures are reported by reason — an arm the budget stopped with
+    missing targets is budget_exhausted, not missing_target."""
+    rows = tmp_path / "results.jsonl"
+    tid = "astropy__astropy-12907"
+    write_results(rows, [
+        {"task_id": tid, "arm": "A", "output_text": "nothing\n",
+         "targets_found": [], "budget_exhausted": True},
+        {"task_id": tid, "arm": "B", "output_text": "nothing\n",
+         "targets_found": []},
+    ])
+    out = tmp_path / "report.json"
+    proc = run_score(["--oracle-dir", str(ORACLE), "--results", str(rows), "--out", str(out)])
+    assert proc.returncode == 0, proc.stderr
+    report = json.loads(out.read_text())
+    reasons = {(r["task_id"], r["arm"]): r["failure_reason"] for r in report["rows"]}
+    assert reasons[(tid, "A")] == "budget_exhausted", reasons
+    assert reasons[(tid, "B")] == "missing_target", reasons
+    # a successful row never carries a failure reason even when the budget stopped it
+    rows2 = tmp_path / "results2.jsonl"
+    write_results(rows2, [
+        {"task_id": tid, "arm": "A", "output_text": "astropy/modeling/separable.py\n",
+         "targets_found": ["astropy/modeling/separable.py"], "budget_exhausted": True},
+    ])
+    out2 = tmp_path / "report2.json"
+    proc = run_score(["--oracle-dir", str(ORACLE), "--results", str(rows2), "--out", str(out2)])
+    report2 = json.loads(out2.read_text())
+    row = [r for r in report2["rows"] if r["arm"] == "A"][0]
+    assert row["success"] is True
+    assert row["failure_reason"] is None

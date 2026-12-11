@@ -97,10 +97,16 @@ def score_rows(oracles, results, enc):
         ntokens = len(enc.encode(output_text))
         totals["bytes"] += nbytes
         totals["tokens"] += ntokens
+        if not missing:
+            reason = None
+        elif result.get("budget_exhausted"):
+            reason = "budget_exhausted"
+        else:
+            reason = "missing_target"
         rows.append({
             "task_id": result["task_id"], "arm": result["arm"],
             "success": not missing,
-            "failure_reason": None if not missing else "missing_target",
+            "failure_reason": reason,
             "missing": missing,
             "non_code_targets": non_code,
             "bytes": nbytes,
