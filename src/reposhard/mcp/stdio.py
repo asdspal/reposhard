@@ -71,9 +71,18 @@ def serve_streams(dispatch, stdin=None, stdout=None, stderr=None):
     stdout = stdout or sys.stdout.buffer
     stderr = stderr or sys.stderr
 
+    # os.read returns the bytes the pipe already holds; BufferedReader.read(n)
+    # would block until n bytes or EOF and the host's first line would never
+    # be answered while its stdin stays open
+    fd = stdin.fileno()
+
+    def read(n):
+        import os
+        return os.read(fd, n)
+
     def write(data):
         stdout.write(data)
         stdout.flush()
 
-    serve(stdin.read, write, dispatch,
+    serve(read, write, dispatch,
           log=lambda msg: print(msg, file=stderr))
