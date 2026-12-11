@@ -32,12 +32,10 @@ class PairBudget:
         new_unique = sum(1 for p in new_pairs if p not in self.counts)
         if len(self.counts) + new_unique > self.unique_limit:
             raise ResourceLimit(
-                "unique pair budget exceeded: {} + {} > {}".format(
-                    len(self.counts), new_unique, self.unique_limit))
+                f"unique pair budget exceeded: {len(self.counts)} + {new_unique} > {self.unique_limit}")
         if self.total + len(new_pairs) > self.total_limit:
             raise ResourceLimit(
-                "total pair budget exceeded: {} + {} > {}".format(
-                    self.total, len(new_pairs), self.total_limit))
+                f"total pair budget exceeded: {self.total} + {len(new_pairs)} > {self.total_limit}")
         for pair in new_pairs:
             self.counts[pair] = self.counts.get(pair, 0) + 1
         self.total += len(new_pairs)

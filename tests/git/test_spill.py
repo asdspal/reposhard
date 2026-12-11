@@ -25,7 +25,7 @@ def sample_commits():
     commits = []
     for i in range(12):
         # overlapping deterministic file sets produce repeated pairs
-        files = {"f{:02d}.py".format((i + k) % 8) for k in range(4)}
+        files = {f"f{(i + k) % 8:02d}.py" for k in range(4)}
         commits.append(files)
     return commits
 

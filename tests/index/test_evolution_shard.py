@@ -9,7 +9,6 @@ exactly 1 CO_CHANGED_WITH edge. The 51-file bulk commit is excluded.
 """
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path

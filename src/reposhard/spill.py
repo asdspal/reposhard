@@ -40,7 +40,7 @@ class SpillPairCounter:
     def _write_run(self, observations):
         os.makedirs(self.temp_dir, exist_ok=True)
         lines = sorted(json.dumps([a, b]) for a, b in observations)
-        path = os.path.join(self.temp_dir, "run_{:05d}.jsonl".format(self.runs_written))
+        path = os.path.join(self.temp_dir, f"run_{self.runs_written:05d}.jsonl")
         with open(path, "w") as fh:
             for line in lines:
                 encoded = line + "\n"
@@ -48,8 +48,7 @@ class SpillPairCounter:
                 if self.temp_bytes > self.disk_cap_bytes:
                     fh.close()
                     raise ResourceLimit(
-                        "spill temp bytes {} exceed the {} cap".format(
-                            self.temp_bytes, self.disk_cap_bytes))
+                        f"spill temp bytes {self.temp_bytes} exceed the {self.disk_cap_bytes} cap")
                 fh.write(encoded)
         self.runs.append(path)
         self.runs_written += 1
@@ -65,7 +64,7 @@ class SpillPairCounter:
         files = []
         try:
             for path in self.runs:
-                fh = open(path)
+                fh = open(path)  # noqa: SIM115 - files close in the finally below, after the merge
                 files.append(fh)
                 streams.append(line.rstrip("\n") for line in fh)
             if self.buffer:

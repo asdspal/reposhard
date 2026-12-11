@@ -81,10 +81,10 @@ def build_fixture_repo(repo):
     commit(repo, "main-change")
     git(repo, "merge", "-q", "--no-ff", "-m", "m1", "side")
     for i in range(51):
-        write(repo, "bulk/f{:02d}.txt".format(i), "bulk {}\n".format(i))
+        write(repo, f"bulk/f{i:02d}.txt", f"bulk {i}\n")
     commit(repo, "c6-bulk51")
     for i in range(50):
-        write(repo, "mid/g{:02d}.txt".format(i), "mid {}\n".format(i))
+        write(repo, f"mid/g{i:02d}.txt", f"mid {i}\n")
     commit(repo, "c6b-bulk50")
     write(repo, "a.py", "def a_fn():\n    return 7\n")
     commit(repo, "c7")
