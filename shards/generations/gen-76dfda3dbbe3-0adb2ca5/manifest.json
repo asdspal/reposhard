@@ -1,0 +1,25 @@
+{
+  "generation": "gen-76dfda3dbbe3-0adb2ca5",
+  "schema_version": 1,
+  "shards": {
+    "deps.rl": {
+      "bytes": 327680,
+      "edges": 688,
+      "nodes": 419,
+      "sha256": "a1dd4a1d241d735117f1544ac22164fec52b7e18d1882b2b73d20fd63a380cd6"
+    },
+    "evolution.rl": {
+      "bytes": 462848,
+      "edges": 1629,
+      "nodes": 395,
+      "sha256": "6ab5050f2c0a6418373822be1095a42b77583ebf90d22cbb67b60cf47b062255"
+    },
+    "skeleton.rl": {
+      "bytes": 192512,
+      "edges": 239,
+      "nodes": 267,
+      "sha256": "faecb6d6812128305767eb2ed7d7e7baf4858a74273068ca2e88fc04c32b3ea3"
+    }
+  },
+  "source_commit": "76dfda3dbbe33933fa68700320ad889a3b97aa6a"
+}

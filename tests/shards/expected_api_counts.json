@@ -1,0 +1,7 @@
+{
+  "exposes": 239,
+  "files_counted": 28,
+  "files_unparseable": 0,
+  "method": "ast walk of the pinned tree, contract rule of blueprint 7.0a/7.1: only non-test files (basename not matching test_*.py or *_test.py) produce PublicAPI rows; top-level public functions/classes plus public methods of those classes. A first count of 616 across all 37 py files was recorded before the index run but used a wrong method (it counted test files, which the contract excludes); the corrected count of 239 was recorded after the discrepancy was found and is documented in plan/evidence/M5.1.txt",
+  "public_api": 239
+}

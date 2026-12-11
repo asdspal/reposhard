@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 .rl
 bench/oracle/data/
+!shards/**/*.rl
