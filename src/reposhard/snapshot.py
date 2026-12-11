@@ -31,6 +31,68 @@ def _hash_bytes(data):
     return hashlib.sha256(canonical_shard_bytes(data)).hexdigest()
 
 
+class Snapshot:
+    """One materialized snapshot for a whole tool call: many statements, one
+    hash verification pass, one recheck, one cleanup (OD-006 item 5)."""
+
+    def __init__(self, handle):
+        self.handle = handle
+        self.dir = None
+        self._dbs = {}
+
+    def __enter__(self):
+        handle = self.handle
+        blobs = {}
+        for name, entry in sorted(handle.manifest["shards"].items()):
+            path = os.path.join(handle.gen_dir, name)
+            if not os.path.exists(path):
+                raise ReadFailure("shard_missing", name)
+            with open(path, "rb") as fh:
+                data = fh.read()
+            if _hash_bytes(data) != entry["sha256"]:
+                raise SnapshotTampered(f"{name} of {handle.generation}")
+            blobs[name] = data
+        os.makedirs(SNAPSHOT_ROOT, exist_ok=True)
+        self.dir = tempfile.mkdtemp(prefix="snap-", dir=SNAPSHOT_ROOT)
+        os.chmod(self.dir, 0o700)
+        for name, data in blobs.items():
+            target = os.path.join(self.dir, name)
+            with open(target, "wb") as fh:
+                fh.write(data)
+            os.chmod(target, 0o400)
+        return self
+
+    def execute(self, shard, statement, params=None):
+        if shard not in self._dbs:
+            self._dbs[shard] = relate.connect(
+                os.path.join(self.dir, shard), read_only=True)
+        QUERY_COUNTER[0] += 1
+        if params:
+            return list(self._dbs[shard].execute(statement, params))
+        return list(self._dbs[shard].execute(statement))
+
+    def recheck(self):
+        handle = self.handle
+        for name, entry in sorted(handle.manifest["shards"].items()):
+            path = os.path.join(handle.gen_dir, name)
+            if not os.path.exists(path) or shard_sha256(path) != entry["sha256"]:
+                raise SnapshotTampered(f"{name} of {handle.generation}")
+
+    def __exit__(self, *exc):
+        for db in self._dbs.values():
+            db.close()
+        self._dbs = {}
+        if self.dir:
+            shutil.rmtree(self.dir, ignore_errors=True)
+            self.dir = None
+        try:
+            if os.path.isdir(SNAPSHOT_ROOT) and not os.listdir(SNAPSHOT_ROOT):
+                os.rmdir(SNAPSHOT_ROOT)
+        except OSError:
+            pass
+        return False
+
+
 def query(handle, shard, statement, inject_hook=None):
     hook = inject_hook or (lambda phase: None)
     manifest = handle.manifest
