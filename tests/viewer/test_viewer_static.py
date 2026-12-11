@@ -41,3 +41,24 @@ def test_package_files_copied_unchanged():
         want = hashlib.sha256((PKG / name).read_bytes()).hexdigest()
         got = hashlib.sha256(copied.read_bytes()).hexdigest()
         assert got == want, f"{name} differs from the built package"
+
+
+def test_wasm_snippets_copied():
+    """relate.js imports ./snippets/relate-wasm-*/js/opfs.js — the module graph
+    fails to load in the browser without it."""
+    import shutil
+    src = PKG / "snippets"
+    dst = WEB / "snippets"
+    assert dst.is_dir(), "viewer/web/snippets missing — relate.js cannot load"
+    for path in src.rglob("*"):
+        if path.is_file():
+            rel = path.relative_to(src)
+            assert (dst / rel).exists(), f"snippets/{rel} not copied"
+            assert (dst / rel).read_bytes() == path.read_bytes(), rel
+
+
+def test_no_service_worker_or_external_fetch():
+    js = (WEB / "viewer.js").read_text()
+    assert "fetch(" not in js, "the viewer must not fetch after assets load"
+    assert "XMLHttpRequest" not in js
+    assert "serviceWorker" not in (WEB / "index.html").read_text()

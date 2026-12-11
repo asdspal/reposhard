@@ -31,6 +31,8 @@ openBtn.addEventListener('click', async () => {
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const db = RelateDb.openBundle(bytes);
+    window.__relateDb = db;
+    window.__openCount = (window.__openCount || 0) + 1;
     const out = [];
     for (const [label, query] of QUERIES) {
       const reply = db.execute(query);

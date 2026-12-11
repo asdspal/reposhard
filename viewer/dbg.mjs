@@ -1,0 +1,14 @@
+import CDP from 'chrome-remote-interface';
+const client = await CDP({ port: 9377 });
+const { Page, Runtime } = client;
+await Promise.all([Page.enable(), Runtime.enable()]);
+const errors = [];
+Runtime.consoleAPICalled((e) => errors.push(e.type + ': ' + e.args.map(a => a.value || a.description || '').join(' ')));
+Runtime.exceptionThrown((e) => errors.push('EXC: ' + (e.exceptionDetails.exception?.description || e.exceptionDetails.text)));
+await Page.navigate({ url: 'http://127.0.0.1:8199/index.html' });
+await new Promise(r => setTimeout(r, 5000));
+const reply = await Runtime.evaluate({ expression: 'document.getElementById("open").disabled', returnByValue: true });
+console.log('disabled:', reply.result.value);
+console.log('errors:', JSON.stringify(errors.slice(0, 5), null, 1));
+client.close();
+process.exit(0);
