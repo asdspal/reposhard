@@ -38,3 +38,14 @@ def test_checkpoint_is_not_parquet(shard):
     # the bundle carries a JSON codec marker and a graph.json checkpoint member
     assert b'"codec": "json"' in data or b'"codec":"json"' in data, "no json codec marker"
     assert b"graph.json" in data, "no graph.json checkpoint member"
+
+
+@pytest.mark.parametrize("shard", ["deps.rl", "skeleton.rl", "evolution.rl"])
+def test_explorer_sample_copies_match(shard):
+    """The Vercel deployment serves viewer/web as its root, so the one-click
+    sample shards are copies inside viewer/web/shards/. They must match the
+    canonical shards/web/ files byte for byte — a stale copy would show judges
+    a different graph than the repository documents."""
+    canonical = (ROOT / "shards" / "web" / shard).read_bytes()
+    copy = (ROOT / "viewer" / "web" / "shards" / shard).read_bytes()
+    assert copy == canonical, f"viewer/web/shards/{shard} differs from shards/web/{shard}"

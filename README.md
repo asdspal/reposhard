@@ -55,11 +55,13 @@ The repository ships committed sample shards for `psf/requests` at commit `76dfd
 The same shards open visually in a web browser — the pinned Relate WASM build runs the queries locally, offline:
 
 **Try it now without cloning**: the explorer is deployed at
-<https://asdspal.github.io/reposhard/> — download one of the committed sample shards
-([skeleton.rl](shards/web/skeleton.rl) — module/API structure,
+<https://reposhard.vercel.app> — click **skeleton**, **deps** or **evolution**
+on the landing page and the sample shard renders immediately as an interactive
+graph (the sample files are the committed ones:
+[skeleton.rl](shards/web/skeleton.rl) — module/API structure,
 [deps.rl](shards/web/deps.rl) — calls/imports/tests,
-[evolution.rl](shards/web/evolution.rl) — co-change coupling)
-and open it there. Or serve the copy in this repository yourself:
+[evolution.rl](shards/web/evolution.rl) — co-change coupling).
+Or serve the copy in this repository yourself:
 
 ```sh
 cd viewer/web
@@ -69,7 +71,7 @@ python3 -m http.server 8377
 # or evolution.rl (co-change coupling) from this repository
 ```
 
-The explorer renders the shard as an interactive graph — drag to pan, scroll to zoom, click any node for its properties, use the search box to highlight files or symbols by name. No server-side component: after the page assets load, the shard never leaves the machine (the browser proof, T-024, asserts zero network requests after the file is set — extended in M7.9 to assert the rendered graph itself equals the committed shard, node for node, edge for edge).
+The explorer renders the shard as an interactive force-directed constellation — drag to pan, scroll to zoom, click any node for its full properties and neighbor edges (click a neighbor to jump to it), filter node types from the sidebar, or search to highlight files and symbols by name. No server-side component: after the page assets load, the shard never leaves the machine (the browser proof, T-024, asserts zero network requests after the file is set — extended in M7.9 to assert the rendered graph itself equals the committed shard, node for node, edge for edge).
 
 ## Persistent store path
 

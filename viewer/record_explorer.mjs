@@ -101,14 +101,16 @@ await new Promise((r) => setTimeout(r, 900));
 // click a node — pick a deterministic visible one through the explorer itself
 const click = await evaluate(`(() => {
   const canvas = document.getElementById('graph');
-  // find the highest-degree node and click its screen position
   const exp = window.__explorer;
   if (!exp || !exp.graph) return null;
+  const rect = canvas.getBoundingClientRect();
   const ordered = [...exp.graph.nodes].sort((a, b) => b.degree - a.degree);
   for (const top of ordered) {
-    const s = exp.toScreen(top);
-    if (s.x > 30 && s.x < canvas.width - 30 && s.y > 30 && s.y < canvas.height - 30) {
-      return { x: Math.round(s.x), y: Math.round(s.y), name: top.name };
+    // camera transform gives canvas-relative css px; add the element offset
+    const sx = top.x * exp.scale + exp.tx + rect.left;
+    const sy = top.y * exp.scale + exp.ty + rect.top;
+    if (sx > rect.left + 40 && sx < rect.right - 40 && sy > rect.top + 40 && sy < rect.bottom - 40) {
+      return { x: Math.round(sx), y: Math.round(sy), name: top.name };
     }
   }
   return null;

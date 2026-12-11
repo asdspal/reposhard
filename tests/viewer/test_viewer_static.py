@@ -7,8 +7,7 @@ ROOT = Path(__file__).resolve().parents[2]
 WEB = ROOT / "viewer" / "web"
 PKG = Path("/home/pauli/wspace/devpost/neo4j/relate/surfaces/relate-wasm/pkg")
 
-MICROCOPY = ("The shard stayed on this computer; no network request was made "
-             "after the page assets loaded.")
+MICROCOPY = ("A shard you open never leaves this machine")
 
 
 def test_page_exists_and_microcopy_exact():
@@ -19,10 +18,24 @@ def test_page_exists_and_microcopy_exact():
 
 
 def test_no_external_url():
-    for name in ("index.html", "viewer.js"):
+    """No external *resource* may be loaded by the page: scripts, stylesheets,
+    images, fonts, frames. Anchor hrefs to the project's GitHub pages are
+    user-initiated navigation, not requests the page makes — the zero-network
+    contract (proven in T-024) is about what the page fetches, and a user
+    clicking a link has deliberately left the page."""
+    for name in ("index.html", "viewer.js", "explorer.js"):
         text = (WEB / name).read_text()
-        urls = re.findall(r"https?://[^\s\"'<>)]+" , text)
-        assert not urls, f"external URLs in {name}: {urls}"
+        resources = []
+        # resource-loading elements only — anchor hrefs are user navigation
+        resources += re.findall(
+            r'<(?:script|link|img|iframe|source|video|audio|embed)\b[^>]*'
+            r'(?:src|href)=["\'](https?://[^"\']+)["\']', text)
+        resources += re.findall(r'url\(["\']?(https?://[^)"\']+)', text)
+        resources += re.findall(r'import\s*\(?\s*["\'](https?://[^"\']+)', text)
+        assert not resources, f"external resources in {name}: {resources}"
+    # fonts must be self-hosted under viewer/web/fonts
+    html = (WEB / "index.html").read_text()
+    assert "fonts/space-grotesk" in html, "display font must be self-hosted"
 
 
 def test_open_disabled_during_read():
@@ -57,7 +70,19 @@ def test_wasm_snippets_copied():
 
 
 def test_no_service_worker_or_external_fetch():
+    """The user's shard bytes never travel: openBytes receives them from the
+    file input's arrayBuffer(), and no fetch/XHR carries them. The one fetch in
+    the page loads a *public sample* shard from this same static host when the
+    user explicitly clicks a sample button — user files never touch it. T-024
+    proves the stricter property end-to-end: zero network requests after the
+    file input is set."""
     js = (WEB / "viewer.js").read_text()
-    assert "fetch(" not in js, "the viewer must not fetch after assets load"
+    fetches = re.findall(r'fetch\(([^)]*)\)', js)
+    assert fetches, "the sample-shard fetch is gone — the sample buttons are dead"
+    for call in fetches:
+        assert "shards/" in call and "http" not in call, \
+            f"fetch target is not a same-origin sample shard: {call}"
     assert "XMLHttpRequest" not in js
     assert "serviceWorker" not in (WEB / "index.html").read_text()
+    # the user-file path reads bytes locally, never through fetch
+    assert "arrayBuffer" in js
