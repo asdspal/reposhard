@@ -1,0 +1,132 @@
+{
+ "arm": "shard",
+ "model": "us.anthropic.claude-sonnet-4-6",
+ "submitted": {
+  "paths": [
+   "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+  ],
+  "rationale": "The bug is in the `world_to_pixel_values` method of `SlicedLowLevelWCS` (line 254). When a world dimension has been dropped (not in `self._world_keep`), the code fills in `1.0` as a placeholder value for that dimension before calling the underlying WCS's `world_to_pixel_values`. However, `1.0` is incorrect \u2014 it should use the actual world coordinate value corresponding to the sliced pixel position. Because the PC matrix couples spectral and spatial dimensions, using `1.0` instead of the correct wavelength value causes the spatial pixel coordinates to be computed incorrectly. The fix should replace `1.` with the actual world value at the sliced pixel position, which can be obtained via `_pixel_to_world_values_all`."
+ },
+ "stop_reason": "submitted",
+ "steps": 6,
+ "wall_seconds": 18.15,
+ "usage": {
+  "inputTokens": 32002,
+  "outputTokens": 1291
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "Let me look at the `SlicedLowLevelWCS` implementation to find the bug.",
+   "tool_calls": [
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "SlicedLowLevelWCS world_to_pixel",
+      "k": 5
+     }
+    },
+    {
+     "name": "reposhard_orient",
+     "input": {
+      "query": "SlicedLowLevelWCS implementation",
+      "k": 5
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 1620
+  },
+  {
+   "role": "tool",
+   "name": "reposhard_orient",
+   "result_bytes": 1026
+  },
+  {
+   "role": "assistant",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 8393
+  },
+  {
+   "role": "assistant",
+   "text": "",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 200,
+      "end_line": 308
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 5054
+  },
+  {
+   "role": "assistant",
+   "text": "I can see the bug. In `world_to_pixel_values` (line 245-269), when a world dimension is dropped (not in `self._world_keep`), it fills in `1.` as a placeholder value. However, the correct value to use should be the actual world coordinate value at the sliced pixel position, not just `1.0`.\n\nThe issue is on line 254: `world_arrays_new.append(1.)` \u2014 this should use the actual world value corresponding to the sliced pixel position for the dropped world dimension.\n\nLet me verify by understanding the problem more carefully. When we slice at pixel index 0 in the wavelength dimension, the dropped world dimension (wavelength) should be filled with the world value corresponding to pixel 0 in that dimension, not `1.0`.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/wcs/wcsapi/wrappers/sliced_wcs.py",
+      "start_line": 156,
+      "end_line": 200
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 2074
+  },
+  {
+   "role": "assistant",
+   "text": "Now I understand the full picture. The `world_to_pixel_values` method fills in `1.0` for dropped world dimensions, but it should fill in the actual world coordinate value at the sliced pixel position. \n\nThe `dropped_world_dimensions` property already computes the correct world values via `_pixel_to_world_values_all`. The fix for `world_to_pixel_values` should use the actual world coordinate values for the dropped dimensions instead of `1.0`.\n\nThe correct approach is: for dropped world dimensions, we need to compute the world value at the sliced pixel position. We can use `_pixel_to_world_values_all` with the sliced pixel values (which are integers stored in `self._slices_pixel`).\n\nLooking at `_pixel_to_world_values_all`, it takes pixel arrays for the kept dimensions and fills in the sliced integer values for dropped pixel dimensions. So calling `self._pixel_to_world_values_all(*[0]*len(self._pixel_keep))` gives us the world values at pixel (0,0,...) for kept dims and the sliced values for dropped dims.\n\nBut we need the world values at the actual sliced position. The dropped world dimensions' values should be computed from the sliced pixel positions. The `_pixel_to_world_values_all` with zeros for kept dims gives us the world value at the slice position for the dropped world dims.\n\nThe fix: instead of `world_arrays_new.append(1.)`, we should use the actual world value at the sliced pixel position. We can compute this once using `_pixel_to_world_values_all`.",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+      ],
+      "rationale": "The bug is in the `world_to_pixel_values` method of `SlicedLowLevelWCS` (line 254). When a world dimension has been dropped (not in `self._world_keep`), the code fills in `1.0` as a placeholder value for that dimension before calling the underlying WCS's `world_to_pixel_values`. However, `1.0` is incorrect \u2014 it should use the actual world coordinate value corresponding to the sliced pixel position. Because the PC matrix couples spectral and spatial dimensions, using `1.0` instead of the correct wavelength value causes the spatial pixel coordinates to be computed incorrectly. The fix should replace `1.` with the actual world value at the sliced pixel position, which can be obtained via `_pixel_to_world_values_all`."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-13579",
+ "base_commit": "0df94ff7097961e92fd7812036a24b145bc13ca8",
+ "gold": [
+  "astropy/wcs/wcsapi/wrappers/sliced_wcs.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

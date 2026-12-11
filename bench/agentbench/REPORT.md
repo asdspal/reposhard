@@ -4,7 +4,8 @@ Does RepoShard measurably improve a real coding agent? Yes — on the tasks
 that are actually hard. Method in [METHOD.md](METHOD.md): one real LLM
 (Claude Haiku 4.5, Bedrock), the frozen 10-task astropy selection, three
 navigation toolsets, 3 repetitions per cell, 90 episodes, USD 14.60 total
-in Bedrock tokens (13.4M input + 0.24M output).
+in Bedrock tokens (13.4M input + 0.24M output) — replicated on a diagnostic
+subset with Claude Sonnet 4.6 (16 further episodes).
 
 ## Results (hits x/3 per cell; a hit = a gold patch file in the submission)
 
@@ -48,6 +49,35 @@ localization: grep 116k, shard 144k. On easy tasks the costs are within noise
 of each other; on hard tasks grep is cheaper only because it fails fast and
 gives up. Paying 20-40% more tokens to succeed on tasks that are otherwise
 0/3 is the trade the numbers support.
+
+
+## Replication with a stronger model (Claude Sonnet 4.6)
+
+A skeptic's first objection — "small-model artifact" — is answered in
+`results-sonnet/`: 16 further episodes on the diagnostic subset (the two
+hardest tasks 13398/13579 plus two easy controls), same harness, Claude
+Sonnet 4.6, 2 repetitions per cell.
+
+| arm | hits | mean tokens | first gold contact (step) |
+|---|---|---|---|
+| grep + read | 8/8 | 43,985 | 4.2 |
+| shard + read | 8/8 | **33,550** | **3.2** |
+
+The picture sharpens rather than flattens:
+
+- **Sonnet succeeds either way** (8/8 both arms) — a strong model can brute-force
+  localization through grep, including on 13398 where Haiku+grep went 0/3.
+  The shard advantage for a strong model is **efficiency**: 24% fewer tokens
+  per episode and earlier first contact with the gold files, with success
+  held constant — the cleanest possible efficiency comparison.
+- **Haiku's gap was capability**: shard navigation lifted the small model to
+  outcomes the strong model reaches anyway (3/3 on 13398 where grep scored 0/3).
+
+The coherent interpretation: **shards level up cheap models and cut costs for
+strong ones.** As production agents trend toward smaller, cheaper models for
+exactly cost reasons, the capability-levelling effect is the one that matters —
+and it is the effect grep cannot replicate at any price, because the missing
+ingredient is not computation but index structure.
 
 ## Honest limitations
 

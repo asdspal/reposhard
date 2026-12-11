@@ -1,0 +1,96 @@
+{
+ "arm": "grep",
+ "model": "us.anthropic.claude-sonnet-4-6",
+ "submitted": {
+  "paths": [
+   "astropy/io/fits/connect.py"
+  ],
+  "rationale": "The bug is in `astropy/io/fits/connect.py` at line 72. The `is_fits` function falls through to `return isinstance(args[0], ...)` even when `filepath` is provided but doesn't have a FITS extension. When `args` is an empty list (as in the reproduce case `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), accessing `args[0]` raises `IndexError: tuple index out of range`. The fix needs to guard the `args[0]` access with a length check (e.g., `return len(args) > 0 and isinstance(args[0], ...)`)."
+ },
+ "stop_reason": "submitted",
+ "steps": 4,
+ "wall_seconds": 8.49,
+ "usage": {
+  "inputTokens": 9221,
+  "outputTokens": 775
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "Let me look at the relevant file mentioned in the traceback.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 60,
+      "end_line": 85
+     }
+    },
+    {
+     "name": "grep",
+     "input": {
+      "pattern": "2a0c5c6f5b982a76615c544854cd6e7d35c67c7f"
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1244
+  },
+  {
+   "role": "tool",
+   "name": "grep",
+   "result_bytes": 27
+  },
+  {
+   "role": "assistant",
+   "text": "The bug is clear. In `astropy/io/fits/connect.py` at line 72, when `filepath` is not None but doesn't end with a FITS extension, the code falls through to `return isinstance(args[0], ...)` without checking if `args` is non-empty. The fix should add a check for `args` being non-empty, or return `False` when neither `fileobj` nor a FITS-extension filepath is matched.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 50,
+      "end_line": 73
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 917
+  },
+  {
+   "role": "assistant",
+   "text": "The issue is on line 72. When `filepath` is provided but doesn't have a FITS extension, the `elif filepath is not None` block exits without returning, and then falls through to line 72 which tries to access `args[0]` \u2014 but `args` can be empty (e.g., `[]`).\n\nThe fix should guard `args[0]` access with a check that `args` is non-empty, or return `False` when `filepath` is set but doesn't match. The correct fix is to add `elif len(args) > 0` before accessing `args[0]`, or simply return `False` in the `elif filepath is not None` block after the extension check fails.",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/io/fits/connect.py"
+      ],
+      "rationale": "The bug is in `astropy/io/fits/connect.py` at line 72. The `is_fits` function falls through to `return isinstance(args[0], ...)` even when `filepath` is provided but doesn't have a FITS extension. When `args` is an empty list (as in the reproduce case `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), accessing `args[0]` raises `IndexError: tuple index out of range`. The fix needs to guard the `args[0]` access with a length check (e.g., `return len(args) > 0 and isinstance(args[0], ...)`)."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14309",
+ "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+ "gold": [
+  "astropy/io/fits/connect.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "arm": "shard",
+ "model": "us.anthropic.claude-sonnet-4-6",
+ "submitted": {
+  "paths": [
+   "astropy/io/fits/connect.py"
+  ],
+  "rationale": "The bug is in `is_fits()` in `astropy/io/fits/connect.py` at line 72. When `filepath` is not None but doesn't end with a FITS extension, the `elif filepath is not None:` block doesn't return anything, so execution falls through to `return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))`. When `args` is empty (e.g. called as `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this raises `IndexError: tuple index out of range`. The fix is to add a `return False` inside the `elif filepath is not None:` block after the FITS-extension check, so that a non-FITS filepath returns `False` instead of falling through to the `args[0]` access."
+ },
+ "stop_reason": "submitted",
+ "steps": 3,
+ "wall_seconds": 7.67,
+ "usage": {
+  "inputTokens": 9495,
+  "outputTokens": 709
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "Let me look at the relevant files to understand the bug.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 60,
+      "end_line": 85
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1244
+  },
+  {
+   "role": "assistant",
+   "text": "The bug is clear. When `filepath` is not None but doesn't end with a FITS extension, the code falls through to `return isinstance(args[0], ...)`, but `args` may be empty. The fix should add a `return False` or handle the empty `args` case.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 50,
+      "end_line": 73
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 917
+  },
+  {
+   "role": "assistant",
+   "text": "The bug is on line 72. When `filepath` is not None but doesn't have a FITS extension, the `elif` block doesn't return, and execution falls through to line 72 which tries `args[0]` \u2014 but `args` can be empty.\n\nThe fix is to add `return False` at the end of the `elif filepath is not None:` block (or guard `args[0]` access). Looking at the original logic, when `filepath` is provided but doesn't match FITS extensions, it should return `False`. The `isinstance(args[0], ...)` check should only happen when both `fileobj` and `filepath` are `None`.",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/io/fits/connect.py"
+      ],
+      "rationale": "The bug is in `is_fits()` in `astropy/io/fits/connect.py` at line 72. When `filepath` is not None but doesn't end with a FITS extension, the `elif filepath is not None:` block doesn't return anything, so execution falls through to `return isinstance(args[0], (HDUList, TableHDU, BinTableHDU, GroupsHDU))`. When `args` is empty (e.g. called as `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this raises `IndexError: tuple index out of range`. The fix is to add a `return False` inside the `elif filepath is not None:` block after the FITS-extension check, so that a non-FITS filepath returns `False` instead of falling through to the `args[0]` access."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14309",
+ "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+ "gold": [
+  "astropy/io/fits/connect.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}

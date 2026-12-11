@@ -1,0 +1,66 @@
+{
+ "arm": "shard",
+ "model": "us.anthropic.claude-sonnet-4-6",
+ "submitted": {
+  "paths": [
+   "astropy/io/fits/connect.py"
+  ],
+  "rationale": "In `is_fits()` (connect.py line 72), when `fileobj` is None and `filepath` is None or doesn't end with a FITS extension, the code falls through to `isinstance(args[0], ...)`. If `args` is empty (as when called via `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this raises `IndexError: tuple index out of range`. The fix is to guard the access with `args and isinstance(args[0], ...)` (or equivalently `len(args) > 0 and ...`)."
+ },
+ "stop_reason": "submitted",
+ "steps": 2,
+ "wall_seconds": 5.47,
+ "usage": {
+  "inputTokens": 5806,
+  "outputTokens": 421
+ },
+ "transcript": [
+  {
+   "role": "assistant",
+   "text": "Let me look at the relevant files to understand the bug.",
+   "tool_calls": [
+    {
+     "name": "read_file",
+     "input": {
+      "path": "astropy/io/fits/connect.py",
+      "start_line": 60,
+      "end_line": 85
+     }
+    }
+   ]
+  },
+  {
+   "role": "tool",
+   "name": "read_file",
+   "result_bytes": 1244
+  },
+  {
+   "role": "assistant",
+   "text": "The bug is clear. In `connect.py` line 72, when `fileobj` is None and `filepath` doesn't end with a FITS extension (or is None), it falls through to `isinstance(args[0], ...)` \u2014 but `args` may be empty.\n\nThe fix should add a guard: `return len(args) > 0 and isinstance(args[0], ...)`.",
+   "tool_calls": [
+    {
+     "name": "submit_files",
+     "input": {
+      "paths": [
+       "astropy/io/fits/connect.py"
+      ],
+      "rationale": "In `is_fits()` (connect.py line 72), when `fileobj` is None and `filepath` is None or doesn't end with a FITS extension, the code falls through to `isinstance(args[0], ...)`. If `args` is empty (as when called via `identify_format(\"write\", Table, \"bububu.ecsv\", None, [], {})`), this raises `IndexError: tuple index out of range`. The fix is to guard the access with `args and isinstance(args[0], ...)` (or equivalently `len(args) > 0 and ...`)."
+     }
+    }
+   ]
+  }
+ ],
+ "task_id": "astropy__astropy-14309",
+ "base_commit": "cdb66059a2feb44ee49021874605ba90801f9986",
+ "gold": [
+  "astropy/io/fits/connect.py"
+ ],
+ "score": {
+  "hit": 1,
+  "recall": 1.0,
+  "precision": 1.0,
+  "n_submitted": 1,
+  "missing": [],
+  "extra": []
+ }
+}
