@@ -296,6 +296,13 @@ async function openBytes(bytes, fileName) {
         tip.style.left = `${Math.min(x + 14, window.innerWidth - 330)}px`;
         tip.style.top = `${y + 52 + 10}px`;
       };
+      // reset per-shard UI state: a previous shard's selection, search and
+      // detail panel must not leak into the new shard's view
+      const searchInput = document.getElementById('search');
+      searchInput.value = '';
+      document.getElementById('search-results').innerHTML = '';
+      document.getElementById('search-results').classList.remove('on');
+      document.getElementById('detail-panel').classList.remove('on');
       describeShard(fileName);
       populateChrome();
       document.body.classList.add('in-app');
